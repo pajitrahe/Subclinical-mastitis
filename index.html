@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subclinical Mastitis Evaluation</title>
+<meta name="description" content="ระบบบริหารข้อมูล Subclinical mastitis: SCC รายตัว, Acidosis, กลุ่มจัดการ และรายงานประจำเดือน">
+<meta name="theme-color" content="#15191d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SCC Eval">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical herd-health report, calm and exact, like a vet lab printout
+   IDEA: the monthly milk-recording sheet — one round of tests, read cow by cow
+   PICTURE: the herd as a cloud of dots on Days-in-milk × Linear score, plus the colour-coded 2×2 cure/infection matrices
+   COLOUR and TYPE: white sheet, ink, steel panel; SCC traffic colours (yellow/green/blue/red) from the farm's own sheets; Inter Tight + Noto Sans Thai
+   LAYOUT: dark masthead with the round and headline readouts, sticky tabs, full-width bands of tables and charts */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f1,#111316);--panel:light-dark(#fff,#1a1d21);--ink:light-dark(#15181b,#e8ebee);--mute:light-dark(#5d656d,#9aa3ab);
+--line:light-dark(#dfe2e5,#2c3137);--steel:light-dark(#d5dbe0,#262b31);--red:#d7261e;--head:#15191d;
+--y:#f2d21b;--g:#93c955;--b:#5b8bc9;--r:#e8443a;--pink:light-dark(#ffe1e5,#4a2329);--sel:light-dark(#fff6d6,#3a3418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Inter Tight","Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:24px;margin-bottom:6px}h3{font-size:17px;margin:0 0 8px}
+p{margin:.3em 0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+header{background:var(--head);color:#eef1f3}
+header .band{padding-bottom:18px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(24px,3.4vw,38px)}
+.top .sub{color:#aab3bb;font-size:14px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input,button,textarea{font:inherit;font-size:16px;color:inherit}
+select,input[type=date],input[type=number],input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+header select{background:#22282e;border-color:#3a424a;color:#fff}
+button{border:0;border-radius:8px;padding:10px 16px;min-height:42px;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:600}
+button.ghost{background:transparent;color:inherit;border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #4f8fe8;outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#2c3238;margin-top:18px;border-radius:10px;overflow:hidden}
+.kpi{background:#1b2025;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:#aab3bb}
+.kpi.bad b{color:#ff6b5f}.kpi.ok b{color:#9edb6a}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto;padding:0 max(4vw,14px)}
+nav a{flex:none;padding:13px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--red)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}.subtabs a{padding:8px 18px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;min-height:40px}.subtabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}details>summary::-webkit-details-marker{display:none}details>summary::before{content:"▸";font-size:14px;color:var(--mute);transition:transform .15s}details[open]>summary::before{transform:rotate(90deg)}details>summary h3{margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.stack-gap>*+*{margin-top:18px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{min-height:260px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;background:var(--panel);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+.verdict{font-weight:700;font-size:17px}
+.verdict.bad{color:var(--red)}.verdict.ok{color:#3c8a2a}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;margin:1px 2px;background:var(--steel)}
+.chip.r{background:var(--r);color:#fff}.chip.y{background:var(--y);color:#222}.chip.b{background:var(--b);color:#fff}.chip.g{background:var(--g);color:#1a2a0c}
+.mx{border-collapse:collapse;font-size:16px;width:auto}
+.mx td{border:1px solid var(--ink);padding:6px 12px;text-align:center;white-space:nowrap}
+.mx td.c{min-width:96px;text-align:right;font-variant-numeric:tabular-nums;color:#16191c}
+.mx .y{background:var(--y)}.mx .g{background:var(--g)}.mx .b{background:var(--b);color:#fff}.mx .r{background:var(--r);color:#fff}
+.mx td.blank{border:0}
+.mxwrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.rates{display:grid;gap:6px;min-width:220px}
+.rates div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:4px 0}
+.rates b{font-variant-numeric:tabular-nums}
+.meter{height:12px;background:var(--steel);border-radius:6px;position:relative;overflow:hidden;margin:6px 0}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--g)}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.filters label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:99px;min-height:36px}
+.filters input[type=checkbox],.filters input[type=radio]{width:18px;height:18px}
+.tbl{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.sg td.v{text-align:right;font-variant-numeric:tabular-nums;min-width:52px}
+.sg td.hi{background:var(--pink)}.sg td.ny{background:var(--y);color:#222}.sg td.cg{background:var(--g);color:#1a2a0c}.sg td.cr{background:var(--r);color:#fff}
+.sg tr.pick td:first-child{box-shadow:inset 4px 0 var(--red)}
+.sg td.stick,.sg th.stick{position:sticky;left:0;background:var(--panel);z-index:1}
+.sg th.stick{z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;align-items:center}
+.legend i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}
+.drop.ok{border-color:#5aa33a}
+.msg{padding:10px 14px;border-radius:8px;background:var(--steel);font-size:14px}
+.msg.err{background:#fde3e1;color:#8a1610}
+.hide{display:none!important}
+.note-in{display:flex;gap:6px}.note-in select{min-height:34px;padding:4px 6px;font-size:14px}.note-in input{min-height:34px;padding:4px 8px;font-size:14px;width:180px}
+#bk-gate{position:fixed;inset:0;z-index:50;background:rgba(10,12,14,.72);display:grid;place-items:center;padding:16px}
+.bk-box{background:var(--panel);color:var(--ink);border-radius:14px;max-width:560px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.bk-box h2{font-size:22px;margin-bottom:8px}.bk-box button{margin-top:12px;width:100%}
+#upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:flex;gap:12px;align-items:center}
+header .ghost{color:#fff;border-color:#3a424a}
+#loading{padding:40px;text-align:center;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mx{font-size:14px}.mx td.c{min-width:70px}}
+</style>
+</head>
+<body>
+<header><div class="band"><div class="wrap">
+ <div class="top">
+  <div><h1>Subclinical Mastitis Evaluation</h1><div class="sub">One Stop Dairy Farm · ติดตาม SCC รายตัว, Acidosis และการคัดเลือกโคเพื่อจัดการเต้านมอักเสบแบบไม่แสดงอาการ</div></div>
+  <div class="ctl"><button id="btn-install" class="ghost hide">ติดตั้งแอป</button><label for="round" class="sub">รอบการตรวจ</label><select id="round"></select></div>
+ </div>
+ <div class="kpis" id="kpis"></div>
+</div></div></header>
+<nav><div class="wrap">
+ <a href="#summary" data-t="summary">1 · ภาพรวม</a>
+ <a href="#cow" data-t="cow">2 · รายตัว</a>
+ <a href="#herd-scc" data-t="herd">3 · รายฝูง</a>
+ <a href="#group-select" data-t="group">4 · กลุ่มจัดการ Subclinical mastitis</a>
+ <a href="#tank" data-t="tank">5 · ถังรวม</a>
+ <a href="#report" data-t="report">6 · รายงาน</a>
+ <a href="#data" data-t="data">7 · นำเข้าข้อมูล &amp; ตั้งค่า</a>
+</div></nav>
+<main>
+<div id="loading">กำลังโหลดประวัติผลตรวจ…</div>
+
+<section id="v-summary" class="band hide"><div class="wrap stack-gap">
+ <div class="grid2">
+  <div class="card"><h3>DIM &amp; Linear Score</h3><div class="fig" id="f-ls"></div><p class="note">Linear score = log₂(SCC/100)+3 · เส้นประ = SCC 200,000 (LS 4)</p></div>
+  <div class="card"><h3>แนวโน้มรายเดือน</h3><div class="fig" id="f-trend"></div><div class="legend" id="trend-leg"></div></div>
+ </div>
+ <div class="card" id="trend-note"></div>
+ <div class="grid2">
+  <div class="card"><h3>Fresh &amp; Dry SCC</h3><div id="s-fresh"></div></div>
+  <div class="card"><h3>Last &amp; Previous</h3><div id="s-lp"></div></div>
+ </div>
+ <div class="card stack-gap">
+  <details id="d-fresh"><summary><h3>รายชื่อโค Fresh เทียบ SCC ก่อนพักท้อง <span class="note" id="d-fresh-n"></span></h3></summary><div id="s-freshlist" style="margin-top:10px"></div></details>
+  <details id="d-lp"><summary><h3>รายชื่อโค Last &amp; Previous <span class="note" id="d-lp-n"></span></h3></summary><div id="s-lplist" style="margin-top:10px"></div></details>
+ </div>
+ <div class="card"><h3>SCC Proportion</h3><div id="s-prop"></div></div>
+ <div class="card"><h3>SCC in First 40 DIM</h3><div id="s-f40"></div></div>
+ <div class="card"><h3>% Share of bulk tank SCC &gt; 1%</h3><div id="s-share"></div></div>
+</div></section>
+
+<section id="v-herd" class="band hide"><div class="wrap stack-gap">
+ <div><h2>รายฝูง</h2><p class="note" id="r1-sub"></p></div>
+ <div class="subtabs"><a href="#herd-scc" data-s="herd-scc">SCC</a><a href="#herd-acidosis" data-s="herd-acidosis">Acidosis</a></div>
+ <div id="p-herd-scc" class="stack-gap">
+  <div class="card"><h3>SCC ตามวันให้นม</h3><div class="fig" id="f-scc"></div><p class="note">แกน SCC เป็น log scale · เส้นประ = เป้าหมาย 200,000 เซลล์/มล.</p></div>
+  <div class="grid2">
+   <div class="card"><h3>SCC กับระยะการให้นม</h3><div class="scroll" id="r1-dim"></div><div id="r1-dimbar"></div></div>
+   <div class="card"><h3>SCC กับลำดับท้อง</h3><div class="scroll" id="r1-par"></div><div id="r1-parbar"></div></div>
+  </div>
+ </div>
+ <div id="p-herd-acidosis" class="stack-gap">
+  <div class="grid2">
+   <div class="card"><h3>สรุปความเสี่ยงทั้งฝูง</h3><div class="scroll" id="r1-risk"></div></div>
+   <div class="card"><h3>F:P ratio ตามวันให้นม</h3><div class="fig" id="f-fpr"></div><p class="note">&lt;1.2 เสี่ยง Subacute ruminal acidosis · &gt;1.4 เสี่ยง Subclinical ketosis</p></div>
+  </div>
+  <div class="card"><h3>แยกตามระยะการให้นม (stage of lactation)</h3><div class="scroll" id="r1-stage"></div></div>
+ </div>
+</div></section>
+
+<section id="v-cow" class="band hide"><div class="wrap stack-gap">
+ <div><h2>รายตัว</h2><p class="note">ผลตรวจคุณภาพน้ำนมรายตัวรอบนี้ร่วมกับข้อมูลจากฐานข้อมูลฟาร์ม กรองตามความเสี่ยงหรือค้นหาเบอร์โคได้</p></div>
+ <div class="card">
+  <div class="filters" id="r1-f">
+   <input type="text" id="r1-q" placeholder="ค้นหาเบอร์โค" aria-label="ค้นหาเบอร์โค">
+   <label><input type="checkbox" value="acid">Acidosis (F:P&lt;1.2)</label>
+   <label><input type="checkbox" value="ket">Ketosis (F:P&gt;1.4)</label>
+   <label><input type="checkbox" value="lf">ไขมันต่ำ</label>
+   <label><input type="checkbox" value="lp">โปรตีนต่ำ</label>
+   <label><input type="checkbox" value="mun">MUN สูง</label>
+   <label><input type="checkbox" value="scc">SCC สูง</label>
+  </div>
+  <div class="tbl"><table id="r1-t"></table></div><p class="note" id="r1-count"></p>
+ </div>
+</div></section>
+
+<section id="v-group" class="band hide"><div class="wrap stack-gap">
+ <div><h2>กลุ่มจัดการ Subclinical mastitis</h2><p class="note" id="r2-sub"></p></div>
+ <div class="subtabs"><a href="#group-select" data-s="group-select">โคที่ถูกคัดเลือก</a><a href="#group-history" data-s="group-history">ประวัติ SCC ย้อนหลัง</a><a href="#group-mgmt" data-s="group-mgmt">ประวัติการจัดการ</a></div>
+ <div id="p-group-select" class="stack-gap">
+ <div class="grid3" id="r2-kpi"></div>
+ <div class="card"><h3>โคที่ถูกคัดเลือก</h3>
+  <div class="filters"><label><input type="radio" name="r2s" value="all" checked>ทั้งหมด</label><label><input type="radio" name="r2s" value="chr">SCC &gt;200 ติดกัน</label><label><input type="radio" name="r2s" value="out">SCC สูงผิดปกติ</label><label><input type="radio" name="r2s" value="none">ยังไม่เคยจัดการ</label></div>
+  <div class="tbl"><table id="r2-sel"></table></div>
+  <p class="note" id="r2-savenote"></p>
+ </div>
+ </div>
+ <div id="p-group-history" class="stack-gap">
+ <div class="card"><h3>ประวัติ SCC ย้อนหลังรายเดือน (×1000 เซลล์/มล.)</h3>
+  <div class="legend"><span><i style="background:var(--y)"></i>ติดเชื้อใหม่ (เดือนก่อน ≤200 หรือไม่มีผล → &gt;200)</span><span><i style="background:var(--g)"></i>หาย (&gt;200 → ≤200)</span><span><i style="background:var(--r)"></i>เรื้อรัง (&gt;200 ต่อเนื่อง)</span></div>
+  <div class="filters"><input type="text" id="r2-q" placeholder="ค้นหาเบอร์โค" aria-label="ค้นหาเบอร์โค">
+   <label><input type="checkbox" id="r2-only">เฉพาะโคที่ถูกคัดเลือก</label>
+   <label><input type="checkbox" id="r2-milk" checked>เฉพาะโคที่มีผลรอบนี้</label>
+   <select id="r2-n" aria-label="จำนวนเดือน"><option value="12">12 เดือนล่าสุด</option><option value="6">6 เดือน</option><option value="999">ทั้งหมด</option></select></div>
+  <div class="tbl"><table class="sg" id="r2-grid"></table></div>
+  <p class="note">แถบสีแดงหน้าเบอร์โค = โคที่ถูกคัดเลือกในรอบนี้</p>
+ </div>
+ </div>
+ <div id="p-group-mgmt" class="stack-gap">
+ <div class="card"><h3>ประวัติการจัดการ</h3>
+  <p class="note">รวมบันทึกการจัดการทุกรอบ พร้อม SCC ในรอบที่จัดการและ 3 รอบถัดไป เพื่อติดตามผล · ข้อมูลรอบ 5 พ.ย. 2569 นำมาจากคอลัมน์สุดท้ายของไฟล์ การจัดการ subclinical mastitis 051126 · นำเข้าเดือนก่อน ๆ ได้ที่แท็บ 6</p>
+  <div class="filters"><input type="text" id="mg-q" placeholder="ค้นหาเบอร์โค" aria-label="ค้นหาเบอร์โค"><select id="mg-act" aria-label="การจัดการ"></select></div>
+  <p class="verdict" id="mg-sum" style="font-size:15px"></p>
+  <div class="tbl"><table id="mg-t"></table></div>
+ </div>
+ </div>
+</div></section>
+
+<section id="v-tank" class="band hide"><div class="wrap stack-gap">
+ <div><h2 id="tk-title">ถังรวม (Bulk tank)</h2><p class="note" id="tk-sub"></p></div>
+ <div class="card"><h3>ผลตรวจน้ำนมถังรวมรอบนี้</h3><div class="scroll" id="tk-now"></div><p class="note">ค่ามาตรฐานน้ำนมดิบตามรายงานห้องปฏิบัติการ: Fat &gt;3.35%, Protein &gt;3.00%, TS &gt;12.00%, SnF &gt;8.25%, SCC &lt;500,000 เซลล์/มล. · ค่าคำนวณ = ค่าเฉลี่ยถ่วงน้ำหนักด้วยปริมาณนมรายตัวจากฐานข้อมูลฟาร์ม</p></div>
+ <div class="card"><h3>ผลต่อ SCC ถังรวม หากแยกนมโคกลุ่มเสี่ยงออก</h3><div class="scroll" id="tk-sim"></div><p class="note">ประมาณจาก SCC และปริมาณนมรายตัว ใช้ประกอบการตัดสินใจแยกรีดหรือคัดออก ไม่ใช่ค่าตรวจจริง</p></div>
+ <div class="grid2">
+  <div class="card"><h3>SCC ถังรวมรายเดือน</h3><div class="fig sm" id="f-tank"></div><div class="legend" id="tk-leg"></div></div>
+  <div class="card"><h3>องค์ประกอบน้ำนมถังรวมรายเดือน</h3><div class="fig sm" id="f-tank2"></div><div class="legend" id="tk-leg2"></div></div>
+ </div>
+ <div class="card"><h3>ประวัติผลตรวจถังรวมทุกรอบ</h3><div class="tbl" id="tk-hist"></div></div>
+</div></section>
+
+<section id="v-report" class="band hide"><div class="wrap stack-gap">
+ <div><h2>รายงานประจำเดือน</h2><p class="note">สร้างไฟล์จากรอบการตรวจ <b id="rp-round"></b> (เปลี่ยนรอบได้ที่ช่อง "รอบการตรวจ" ด้านบน)</p></div>
+ <div class="card"><h3>PowerPoint รายเดือน</h3>
+  <p class="note">รูปแบบตามไฟล์ตัวอย่าง (27.7.2022): หน้าปก, Somatic cell count - Days in milk, ตาราง Parity/Stage, รายชื่อโค SCC สูงแยก Pregnant / Non-Pregnant / ลำดับท้อง และ Getting rid of Subclinical Mastitis · หัวข้อสีเขียวเป็นส่วนที่เพิ่มจากระบบ เลือกเปิด/ปิดได้</p>
+  <div class="grid2" style="gap:12px;margin-top:10px">
+   <label style="display:grid;gap:4px;font-size:13px">ข้อความใต้หัวเรื่องหน้าปก<input type="text" id="rp-sub" value="Kasetsart University Veterinary Teaching Hospital Nong Pho"></label>
+   <label style="display:grid;gap:4px;font-size:13px">รายชื่อโค SCC สูงกว่า (×1000 เซลล์/มล.)<input type="number" id="rp-hi" value="800" min="100" step="50"></label>
+  </div>
+  <div class="filters" id="rp-parts" style="margin-top:12px"></div>
+  <div class="ctl"><button id="btn-ppt">ดาวน์โหลด PowerPoint</button><span id="rp-msg" class="note"></span></div>
+ </div>
+ <div class="card"><h3>Excel ตามรูปแบบไฟล์เดิม</h3>
+  <div class="grid2" style="gap:14px">
+   <div><b>รายงานผลการตรวจคุณภาพน้ำนม (Report)</b><p class="note">แผ่นงาน One Stop(1), partial REPORT (สูตร F:P, acidosis, low fat, low prot, high urea, high SCC, milking gr. พร้อมตารางสรุปท้ายแผ่น), SCC (พร้อมกราฟ DIM–SCC และเส้น TARGET), SCC-DIM และ SCC-Parity · เกณฑ์ตามหน้าตั้งค่า</p><button id="btn-xrep">ดาวน์โหลด Excel Report</button></div>
+   <div><b>การจัดการ subclinical mastitis</b><p class="note">SCC รายเดือนทุกเดือนพร้อมสีแบบเดิม, คอลัมน์ 1 = โคที่ถูกคัดเลือก, ข้อมูลจากฐานข้อมูลฟาร์ม และคอลัมน์สุดท้ายเป็นการจัดการของรอบนี้</p><button id="btn-xmg">ดาวน์โหลด Excel การจัดการ</button></div>
+  </div>
+  <p id="rx-msg" class="note" style="margin-top:8px"></p>
+ </div>
+ <div class="card"><h3>Excel สรุปทุกแท็บ</h3><p class="note">ไฟล์รวมของระบบ: ภาพรวม, รายตัว, รายฝูง, กลุ่มจัดการ (รายชื่อ ตาราง SCC รายเดือน ประวัติการจัดการ) และถังรวม</p><button id="btn-xlsx">ดาวน์โหลด Excel สรุป</button><div id="x-msg" class="note"></div></div>
+</div></section>
+
+<section id="v-data" class="band hide"><div class="wrap stack-gap">
+ <div class="grid2">
+  <div class="card"><h3>เพิ่มรอบการตรวจใหม่</h3>
+   <p class="note">อัปโหลดไฟล์ 2 ไฟล์ที่อัปเดตวันเดียวกัน ระบบจะบันทึกไว้เป็นประวัติและคำนวณรายงานทั้งหมดใหม่</p>
+   <div class="drop" id="d-farm"><b>ฐานข้อมูลฟาร์ม</b><span class="note">ไฟล์ส่งออกจากโปรแกรมฟาร์ม (.xls/.xlsx) ที่มีคอลัมน์ Cow Number, Lactation Number, Last Calving Date …</span><input type="file" id="in-farm" accept=".xls,.xlsx"><span id="farm-info" class="note"></span></div>
+   <div class="drop" id="d-lab" style="margin-top:10px"><b>ผลตรวจคุณภาพน้ำนม</b><span class="note">รายงานผลจากห้องปฏิบัติการ (.xlsx) — ชื่อตัวอย่าง, %Fat, %Protein, …, SCC</span><input type="file" id="in-lab" accept=".xls,.xlsx"><span id="lab-info" class="note"></span></div>
+   <div class="ctl" style="margin-top:12px"><label for="in-date">วันที่ตรวจ</label><input type="date" id="in-date"><button id="btn-save" disabled>บันทึกรอบการตรวจ</button></div>
+   <div id="up-msg" style="margin-top:10px"></div>
+  </div>
+  <div class="card"><h3>เกณฑ์การประเมิน</h3><div id="set-form" class="grid3" style="gap:10px"></div>
+   <div class="ctl" style="margin-top:12px"><button id="btn-set">บันทึกเกณฑ์</button><button class="ghost" id="btn-reset">คืนค่าเริ่มต้น</button></div><div id="set-msg" class="note"></div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>นำเข้าประวัติย้อนหลัง</h3><p class="note">ใช้ไฟล์ "Program for Annual Individual SCC monitoring" (แผ่นงาน Lab …) เพื่อเพิ่มหรือแทนที่ผลตรวจหลายเดือนพร้อมกัน</p><input type="file" id="in-prog" accept=".xlsx,.xls"><div id="prog-msg" class="note"></div></div>
+ </div>
+ <div class="card"><h3>นำเข้าประวัติการจัดการย้อนหลัง</h3>
+  <p class="note">เลือกไฟล์ "การจัดการ subclinical mastitis" ของเดือนก่อน ๆ ได้หลายไฟล์พร้อมกัน ระบบจะอ่านเบอร์โคจากคอลัมน์ ID และการตัดสินใจจากคอลัมน์สุดท้าย ใช้วันที่ตรวจล่าสุดที่มีผลในหัวตารางเป็นรอบที่จัดการ ตรวจสอบรายการก่อนกดยืนยัน</p>
+  <input type="file" id="in-mg" accept=".xlsx,.xls" multiple style="margin-top:8px">
+  <div id="mg-prev" style="margin-top:10px"></div></div>
+ <div class="card"><h3>สำรองและกู้คืนฐานข้อมูล (.json)</h3>
+  <p class="note">ไฟล์สำรองเก็บข้อมูลทั้งหมดในระบบ: ผลตรวจคุณภาพน้ำนมทุกรอบ (รวมถังรวม), ฐานข้อมูลฟาร์มทุกรอบ, บันทึกการจัดการ และเกณฑ์การประเมิน ควรสำรองหลังนำเข้าข้อมูลทุกเดือน</p>
+  <div class="ctl" style="margin-top:10px"><button id="btn-bak">Backup ฐานข้อมูล (.json)</button><label class="ghost" style="display:flex;gap:8px;align-items:center">กู้คืนจากไฟล์ <input type="file" id="in-bak" accept=".json,application/json"></label></div>
+  <div id="bak-msg" style="margin-top:10px"></div></div>
+ <div class="card"><h3>สำรองข้อมูลอัตโนมัติทุกวันที่ 15</h3>
+  <p class="note">ข้อมูลทั้งหมดเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ (IndexedDB) ไม่ได้ส่งขึ้นอินเทอร์เน็ต ทุกวันที่ 15 ของเดือน (หรือครั้งแรกที่เปิดแอปหลังวันที่ 15) ระบบจะเก็บสำเนาไว้ในแอปให้อัตโนมัติ และบังคับให้ดาวน์โหลดไฟล์สำรอง .json ก่อนใช้งานต่อ</p>
+  <div id="bk-card" style="margin-top:10px"></div>
+  <div class="ctl" style="margin-top:10px"><button id="btn-bk-now">สำรองเป็นไฟล์ตอนนี้</button></div></div>
+ <div class="card"><h3>รอบการตรวจที่มีในระบบ</h3><div class="tbl"><table id="rounds"></table></div></div>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dn=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;
+const TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_S=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thd=d=>d?`${+d.slice(8,10)} ${TH_S[+d.slice(5,7)-1]} ${+d.slice(0,4)+543}`:'-';
+const mon=d=>`${TH_S[+d.slice(5,7)-1]}${String(+d.slice(0,4)+543).slice(2)}`;
+const f1=v=>v==null||isNaN(v)?'-':(+v).toFixed(1), f2=v=>v==null||isNaN(v)?'-':(+v).toFixed(2), f0=v=>v==null||isNaN(v)?'-':Math.round(v).toLocaleString('en-US');
+const pc=(a,b)=>b?a/b*100:null, pct=v=>v==null?'-':v.toFixed(1)+'%';
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const sum=a=>a.reduce((s,x)=>s+(x||0),0);
+const LS=s=>Math.log2(Math.max(s,1)/100)+3;
+const DEF={freshD:30,dryGap:60,scc:200,high:400,out:1000,chrN:3,fprL:1.2,fprH:1.4,fat:4,prot:3,mun:14,milk:14,share:1,f40:40,dryWin:150};
+const SETL=[['scc','เกณฑ์ SCC (×1000)'],['high','SCC สูงในรายงาน 1 (×1000)'],['out','SCC สูงผิดปกติ ≥ (×1000)'],['chrN','จำนวนเดือน >SCC ติดกัน ≥'],['fprL','F:P ต่ำ (acidosis) <'],['fprH','F:P สูง (ketosis) >'],['fat','ไขมันต่ำ <'],['prot','โปรตีนต่ำ <'],['mun','MUN สูง >'],['milk','นมต่ำ < (กก./วัน)'],['share','% share bulk tank ≥'],['f40','First DIM ≤'],['freshD','Fresh: DIM ≤ (วัน)'],['dryGap','Dry off: ผลตรวจก่อนวันพักท้อง ≤ (วัน)'],['dryWin','Dry off สำรอง: ผลตรวจก่อนคลอด ≤ (วัน)']];
+const FC=['id','lact','calving','dim','lastBreed','dfb','nBreed','status','group','forBreed','lastDry','expDry','expCalv','milk'];
+const S={tests:{},farms:{},notes:{},set:{...DEF},round:null,db:null,dl:null,canWrite:true,cache:{}};
+let dates=[];
+
+/* ---------- data indexes ---------- */
+function rebuild(){dates=Object.keys(S.tests).sort();S.cache={};}
+function tmap(d){const k='t'+d;if(S.cache[k])return S.cache[k];const m=new Map();for(const r of S.tests[d].rows){if(!m.has(r[0]))m.set(r[0],{id:r[0],fat:r[1],prot:r[2],lac:r[3],ts:r[4],snf:r[5],mun:r[6],scc:r[7]})}return S.cache[k]=m}
+function fmap(d){const F=S.farms[d];if(!F)return null;const k='f'+d;if(S.cache[k])return S.cache[k];const m=new Map(),c=F.cols||FC;for(const r of F.rows){const o={};c.forEach((n,i)=>o[n]=r[i]);m.set(o.id,o)}return S.cache[k]=m}
+const prevOf=d=>{const i=dates.indexOf(d);return i>0?dates[i-1]:null};
+function series(id,upto){const out=[];for(const d of dates){if(d>upto)break;const r=tmap(d).get(id);out.push(r?r.scc:null)}return out}
+function runHigh(id,upto){const s=series(id,upto);let n=0;for(let i=s.length-1;i>=0;i--){if(s[i]!=null&&s[i]>S.set.scc)n++;else break}return n}
+const stage=d=>d==null?4:d<=100?1:d<=200?2:d<=305?3:4;
+const STG=['','ต้นระยะ (1–100 DIM)','กลางระยะ (101–200 DIM)','ปลายระยะ (201–305 DIM)','>305 DIM / ไม่ทราบ DIM'];
+
+function analyze(d){
+ const k='a'+d;if(S.cache[k])return S.cache[k];
+ const T=tmap(d),F=fmap(d),td=dn(d),st=S.set;const cows=[];const notInDb=[];
+ for(const r of T.values()){
+  const f=F?F.get(r.id):null;let lact=f?f.lact:null,dim=null,calv=f?f.calving:null;
+  if(F&&!f)notInDb.push(r.id);
+  if(calv){const x=td-dn(calv);if(x>=0)dim=x;else{lact=lact-1;calv=null}}
+  const fpr=r.fat!=null&&r.prot?r.fat/r.prot:null;
+  const c={...r,lact,dim,calv,status:f?f.status:null,milk:f&&f.milk>0?f.milk:null,f,fpr,ls:LS(r.scc),stg:stage(dim)};
+  c.fl={acid:fpr!=null&&fpr<st.fprL,ket:fpr!=null&&fpr>st.fprH,lf:r.fat!=null&&r.fat<st.fat,lp:r.prot!=null&&r.prot<st.prot,mun:r.mun!=null&&r.mun>st.mun,scc:r.scc>st.high};
+  c.run=runHigh(r.id,d);c.chr=c.run>=st.chrN;c.out=r.scc>=st.out;c.pick=c.chr||c.out;
+  cows.push(c);
+ }
+ const W=cows.filter(c=>c.milk);const tot=sum(W.map(c=>c.scc*c.milk));
+ W.forEach(c=>c.share=tot?c.scc*c.milk/tot*100:null);
+ return S.cache[k]={d,cows,notInDb,hasFarm:!!F,tot,milkTot:sum(W.map(c=>c.milk))};
+}
+function transition(d){ // last & previous
+ const p=prevOf(d);if(!p)return null;const T=tmap(d),P=tmap(p),st=S.set.scc;const m={hh:0,hl:0,lh:0,ll:0};
+ m.list=[];for(const r of T.values()){const q=P.get(r.id);if(!q)continue;const a=q.scc>st,b=r.scc>st,k=(a?'h':'l')+(b?'h':'l');m[k]++;m.list.push({id:r.id,prev:q.scc,cur:r.scc,k})}
+ m.nir=pc(m.lh,m.lh+m.ll);m.cure=pc(m.hl,m.hl+m.hh);m.p=p;return m;
+}
+function dryDateOf(id,calv){ // latest Last Dry Off Date recorded in any farm snapshot, before this calving
+ let best=null;const cd=dn(calv);
+ for(const fd of Object.keys(S.farms)){const f=fmap(fd)?.get(id);if(!f||!f.lastDry)continue;const x=dn(f.lastDry);if(x<cd&&cd-x<=S.set.dryWin&&(!best||f.lastDry>best))best=f.lastDry}
+ return best}
+function freshDry(d){
+ const A=analyze(d),st=S.set.scc,m={hh:0,hl:0,lh:0,ll:0,list:[],none:[],nDry:0,nCalv:0};
+ for(const c of A.cows){
+  if(!c.calv||c.dim==null||c.dim>S.set.freshD)continue;const cd=dn(c.calv);
+  const dOff=dryDateOf(c.id,c.calv);let dry=null,dd=null,how;
+  if(dOff){how='dry';const x=dn(dOff);for(let i=dates.indexOf(d)-1;i>=0;i--){const t=dn(dates[i]);if(t>x)continue;if(x-t>S.set.dryGap)break;const q=tmap(dates[i]).get(c.id);if(q){dry=q.scc;dd=dates[i];break}}}
+  else{how='calv';for(let i=dates.indexOf(d)-1;i>=0;i--){if(dn(dates[i])>=cd)continue;if(cd-dn(dates[i])>S.set.dryWin)break;const q=tmap(dates[i]).get(c.id);if(q){dry=q.scc;dd=dates[i];break}}}
+  if(dry==null){m.none.push({id:c.id,lact:c.lact,calv:c.calv,dOff,how,fresh:c.scc,dim:c.dim});continue}
+  const k=(dry>st?'h':'l')+(c.scc>st?'h':'l');m[k]++;m[how==='dry'?'nDry':'nCalv']++;m.list.push({id:c.id,lact:c.lact,dry,dd,dOff,how,fresh:c.scc,dim:c.dim,calv:c.calv,k});
+ }
+ m.n=m.hh+m.hl+m.lh+m.ll;m.cure=pc(m.hl,m.hl+m.hh);m.ni=pc(m.lh,m.lh+m.ll);return m;
+}
+function trend(){
+ if(S.cache.trend)return S.cache.trend;const st=S.set.scc;
+ return S.cache.trend=dates.map(d=>{const T=[...tmap(d).values()];const t=transition(d);let chr=0;
+  for(const r of T){if(r.scc>st&&runHigh(r.id,d)>=S.set.chrN)chr++}
+  const tank=(S.tests[d].tank||[]).map(x=>x[7]).filter(x=>x!=null);
+  return{d,n:T.length,low:pc(T.filter(r=>r.scc<=st).length,T.length),mean:avg(T.map(r=>r.scc)),nir:t?t.nir:null,cure:t?t.cure:null,chr,tank:tank.length?tank[0]:null}});
+}
+
+/* ---------- charts (SVG) ---------- */
+const NS='http://www.w3.org/2000/svg';
+function chart(el,draw){el.innerHTML='';const s=document.createElementNS(NS,'svg');el.appendChild(s);const go=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0)s.innerHTML=draw(W,H)};const ro=new ResizeObserver(go);ro.observe(s);go()}
+function axes(W,H,m,xs,ys,xt,yt,xl,yl,fmtY){
+ let o='';const ink='currentColor';
+ for(const t of yt){const y=ys(t);o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmtY?fmtY(t):t}</text>`}
+ for(const t of xt){const x=xs(t);o+=`<text x="${x}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(t.label??t)}</text>`}
+ o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="${ink}" opacity=".5"/>`;
+ if(xl)o+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mute)">${xl}</text>`;
+ if(yl)o+=`<text transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mute)">${yl}</text>`;
+ return o;
+}
+function scatter(el,pts,o){chart(el,(W,H)=>{
+ const m={l:46,r:12,t:12,b:38},xs=x=>m.l+(Math.min(x,o.xMax)/o.xMax)*(W-m.l-m.r);
+ const tf=o.log?Math.log10:(v=>v),y0=tf(o.yMin),y1=tf(o.yMax),ys=v=>H-m.b-(tf(Math.min(Math.max(v,o.yMin),o.yMax))-y0)/(y1-y0)*(H-m.t-m.b);
+ const xt=[];for(let x=0;x<=o.xMax;x+=W<520?100:50)xt.push(x);
+ let s=axes(W,H,m,xs,ys,xt.map(x=>({label:x,valueOf:()=>x})),o.yt,o.xl,o.yl,o.fy);
+ for(const L of o.lines||[]){const y=ys(L.y);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${L.c}" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-m.r-4}" y="${y-5}" text-anchor="end" font-size="11" fill="${L.c}">${esc(L.t)}</text>`}
+ for(const p of pts){s+=`<circle cx="${xs(p.x).toFixed(1)}" cy="${ys(p.y).toFixed(1)}" r="3.6" fill="${p.c}" fill-opacity=".8"><title>${esc(p.tip)}</title></circle>`}
+ return s;})}
+function lines(el,ser,labels,o){chart(el,(W,H)=>{
+ const m={l:42,r:42,t:14,b:38},n=labels.length,xs=i=>m.l+(n<2?0:i/(n-1))*(W-m.l-m.r),ys=v=>H-m.b-v/100*(H-m.t-m.b);
+ const step=Math.ceil(n/(W<520?5:10));const xt=labels.map((l,i)=>({label:l,i})).filter((_,i)=>(i%step===0&&n-1-i>=step*.6)||i===n-1);
+ let s='';for(const t of [0,25,50,75,100]){const y=ys(t);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${t}%</text>`}
+ const mx=o.rmax;for(const t of [0,.5,1]){s+=`<text x="${W-m.r+6}" y="${ys(t*100)+4}" font-size="11" fill="var(--mute)">${Math.round(mx*t)}</text>`}
+ for(const t of xt)s+=`<text x="${xs(t.i)}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(t.label)}</text>`;
+ for(const L of ser){let d='',pen=false;L.v.forEach((v,i)=>{if(v==null){pen=false;return}const y=L.right?ys(v/mx*100):ys(v);d+=(pen?'L':'M')+xs(i).toFixed(1)+','+y.toFixed(1);pen=true});
+  s+=`<path d="${d}" fill="none" stroke="${L.c}" stroke-width="2.2" ${L.dash?'stroke-dasharray="5 4"':''}/>`;
+  L.v.forEach((v,i)=>{if(v!=null&&i===n-1){const y=L.right?ys(v/mx*100):ys(v);s+=`<circle cx="${xs(i)}" cy="${y}" r="4" fill="${L.c}"/>`}})}
+ if(o.target!=null){const y=ys(o.target);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#5aa33a" stroke-dasharray="3 4"/>`}
+ return s;})}
+const bars=rows=>`<div style="margin-top:12px;display:grid;gap:6px">${rows.map(r=>`<div style="display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px"><span>${esc(r.l)}</span><div style="display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--steel)">${r.p.map((v,i)=>`<i style="width:${v||0}%;background:${['var(--g)','var(--y)','var(--r)'][i]}" title="${['<200','200–500','>500'][i]}: ${pct(v)}"></i>`).join('')}</div><span class="n" style="text-align:right">n=${r.n}</span></div>`).join('')}<div class="legend"><span><i style="background:var(--g)"></i>&lt;200,000</span><span><i style="background:var(--y)"></i>200,000–500,000</span><span><i style="background:var(--r)"></i>&gt;500,000</span></div></div>`;
+
+/* ---------- render: header ---------- */
+function renderRounds(){
+ const ok=dates.filter(d=>S.farms[d]);const sel=$('#round');
+ sel.innerHTML=dates.slice().reverse().map(d=>`<option value="${d}">${thd(d)}${S.farms[d]?'':' (ไม่มีฐานข้อมูลฟาร์ม)'}</option>`).join('');
+ if(!S.round||!S.tests[S.round])S.round=ok.length?ok[ok.length-1]:dates[dates.length-1];sel.value=S.round;
+}
+function renderKpis(){
+ const A=analyze(S.round),T=transition(S.round),n=A.cows.length,lo=A.cows.filter(c=>c.scc<=S.set.scc).length,bt=A.milkTot?A.tot/A.milkTot:null;
+ const k=[{v:pct(pc(lo,n)),t:`โค SCC ≤${S.set.scc} (เป้า ≥85%)`,c:pc(lo,n)>=85?'ok':'bad'},{v:tankOf(S.round).length?f0(tankOf(S.round)[0][7]):'-',t:'SCC ถังรวมจากแลบ (×1000)',c:tankOf(S.round).length&&tankOf(S.round)[0][7]>S.set.scc?'bad':'ok'},{v:f0(bt),t:'SCC ถังรวมคำนวณจากรายตัว',c:bt>S.set.scc?'bad':'ok'},{v:T?pct(T.nir):'-',t:'New infection rate (เป้า <5%)',c:T&&T.nir>=5?'bad':'ok'},{v:T?pct(T.cure):'-',t:'Cure rate'},{v:A.cows.filter(c=>c.chr).length,t:`SCC >${S.set.scc} ติดกัน ≥${S.set.chrN} เดือน`,c:'bad'},{v:A.cows.filter(c=>c.fl.acid).length,t:'เสี่ยง Acidosis (F:P<'+S.set.fprL+')'}];
+ $('#kpis').innerHTML=k.map(x=>`<div class="kpi ${x.c||''}"><b>${esc(x.v)}</b><span>${esc(x.t)}</span></div>`).join('');
+}
+
+/* ---------- summary (PDF style) ---------- */
+function mx(m,rowT,colT,labels){const st=S.set.scc,n=m.hh+m.hl+m.lh+m.ll||1;
+ return `<table class="mx"><tr><td rowspan="4">${esc(rowT)}</td><td rowspan="2">SCC &gt; ${st}</td><td class="c y">${m.hl}</td><td class="c b">${m.hh}</td></tr><tr><td class="c y">${pct(m.hl/n*100)}</td><td class="c b">${pct(m.hh/n*100)}</td></tr><tr><td rowspan="2">SCC ≤ ${st}</td><td class="c g">${m.ll}</td><td class="c r">${m.lh}</td></tr><tr><td class="c g">${pct(m.ll/n*100)}</td><td class="c r">${pct(m.lh/n*100)}</td></tr><tr><td class="blank"></td><td class="blank"></td><td>SCC ≤ ${st}</td><td>SCC &gt; ${st}</td></tr><tr><td class="blank"></td><td class="blank"></td><td colspan="2">${esc(colT)}</td></tr></table>`}
+function grpRow(lbl,g,A){const W=g.filter(c=>c.milk),n=A.cows.length;
+ return [lbl,g.length,pct(pc(g.length,n)),f1(avg(W.map(c=>c.milk))),pct(A.milkTot?sum(W.map(c=>c.milk))/A.milkTot*100:null),f1(avg(g.map(c=>c.scc))),pct(A.tot?sum(W.map(c=>c.scc*c.milk))/A.tot*100:null)]}
+const tbl=(h,rows,cls)=>`<table class="${cls||''}"><thead><tr>${h.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.cls||''}">${r.map((x,i)=>`<td class="${i?'n':''}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+let FDK='hh',LPK='hh';
+const LPL={hh:['สูงต่อเนื่อง','b'],lh:['ติดเชื้อใหม่','r'],hl:['หาย','y'],ll:['ปกติ','g']};
+function renderLpList(t,d){const st=S.set.scc,A=analyze(d),by=new Map(A.cows.map(c=>[c.id,c]));
+ $('#s-lplist').innerHTML=`<div class="filters" id="lp-f">${[['all','ทั้งหมด'],['hh','สูงทั้งเดือนก่อนและเดือนนี้'],['lh','ติดเชื้อใหม่'],['hl','หาย'],['ll','ปกติทั้งสองเดือน']].map(([v,l])=>`<label><input type="radio" name="lpk" value="${v}" ${v===LPK?'checked':''}>${l} ${v==='all'?'':`(${t[v]})`}</label>`).join('')}</div><div class="tbl" style="max-height:420px"><table id="lp-t"></table></div>`;
+ $$('#lp-f input').forEach(i=>i.addEventListener('change',()=>{LPK=i.value;renderLpList(t,d)}));
+ const L=t.list.filter(x=>LPK==='all'||x.k===LPK).sort((a,b)=>'hhlhhlll'.indexOf(a.k)-'hhlhhlll'.indexOf(b.k)||b.cur-a.cur);
+ const sc=v=>`<td class="n" style="${v>st?'color:var(--red);font-weight:600':''}">${f0(v)}</td>`;
+ $('#lp-t').innerHTML=`<thead><tr><th>เบอร์โค</th><th>กลุ่ม</th><th class="n">ท้อง</th><th class="n">DIM</th><th>สถานะ</th><th class="n">SCC ${esc(mon(t.p))}</th><th class="n">SCC ${esc(mon(d))}</th><th class="n">ติดกัน (ครั้ง)</th><th>ถูกคัดเลือก</th></tr></thead><tbody>${L.map(x=>{const c=by.get(x.id)||{};return `<tr><td><b>${esc(x.id)}</b></td><td><span class="chip ${LPL[x.k][1]}">${LPL[x.k][0]}</span></td><td class="n">${c.lact??'-'}</td><td class="n">${c.dim??'-'}</td><td>${esc(c.status||'-')}</td>${sc(x.prev)}${sc(x.cur)}<td class="n">${c.run??'-'}</td><td>${c.pick?'<span class="chip r">ใช่</span>':''}</td></tr>`}).join('')||'<tr><td colspan="9" class="note">ไม่มีโคในกลุ่มนี้</td></tr>'}</tbody>`}
+const FDL={hh:['สูงทั้งสองช่วง','b'],lh:['ติดเชื้อใหม่','r'],hl:['หาย','y'],ll:['ปกติ','g']};
+function renderFdList(fd){const st=S.set.scc,L=fd.list.filter(x=>FDK==='all'||x.k===FDK).sort((a,b)=>'hhlhhlll'.indexOf(a.k)-'hhlhhlll'.indexOf(b.k)||b.fresh-a.fresh);
+ $('#fd-t').innerHTML=`<thead><tr><th>เบอร์โค</th><th>กลุ่ม</th><th class="n">ท้อง</th><th>วันพักท้อง</th><th>วันคลอด</th><th class="n">DIM</th><th>ผลก่อนพักท้อง (วันที่)</th><th class="n">SCC ก่อนพักท้อง</th><th class="n">SCC ตอน Fresh</th><th>ที่มาของค่า Dry off</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><span class="chip ${FDL[x.k][1]}">${FDL[x.k][0]}</span></td><td class="n">${x.lact??'-'}</td><td>${thd(x.dOff)}</td><td>${thd(x.calv)}</td><td class="n">${x.dim}</td><td>${thd(x.dd)}</td><td class="n" style="${x.dry>st?'color:var(--red);font-weight:600':''}">${f0(x.dry)}</td><td class="n" style="${x.fresh>st?'color:var(--red);font-weight:600':''}">${f0(x.fresh)}</td><td class="note">${x.how==='dry'?'ก่อนวันพักท้อง ≤'+S.set.dryGap+' วัน':'ก่อนคลอด ≤'+S.set.dryWin+' วัน'}</td></tr>`).join('')||'<tr><td colspan="10" class="note">ไม่มีโคในกลุ่มนี้</td></tr>'}</tbody>`}
+function renderSummary(){
+ const d=S.round,A=analyze(d),st=S.set.scc,cows=A.cows.filter(c=>c.dim!=null);
+ scatter($('#f-ls'),cows.map(c=>({x:c.dim,y:c.ls,c:c.ls>LS(st)?'var(--r)':'#3e6fb0',tip:`${c.id} · DIM ${c.dim} · SCC ${c.scc} · LS ${c.ls.toFixed(1)}`})),{xMax:450,yMin:-2,yMax:12,yt:[-2,0,2,4,6,8,10,12],xl:'Days in milk',yl:'Linear score',lines:[{y:LS(st),c:'var(--red)',t:'SCC '+st}]});
+ const tr=trend(),mxr=Math.max(400,...tr.map(t=>t.mean||0));
+ const ser=[{n:`% SCC ≤${st}`,v:tr.map(t=>t.low),c:'#3c8a2a'},{n:'New infection rate',v:tr.map(t=>t.nir),c:'#e8443a'},{n:'Cure rate',v:tr.map(t=>t.cure),c:'#5b8bc9'},{n:'SCC เฉลี่ย (แกนขวา)',v:tr.map(t=>t.mean),c:'var(--mute)',right:true,dash:true}];
+ lines($('#f-trend'),ser,tr.map(t=>mon(t.d)),{rmax:Math.ceil(mxr/100)*100,target:85});
+ $('#trend-leg').innerHTML=ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')+'<span><i style="background:#5aa33a;height:2px"></i>เป้า 85%</span>';
+ // pattern note
+ const band=(a,b)=>{const g=cows.filter(c=>c.dim>=a&&c.dim<b);return{p:pc(g.filter(c=>c.scc>st).length,g.length),n:g.length}};
+ const e=band(0,100),mi=band(100,200),l=band(200,9999);let pat;
+ if(l.p-e.p>10)pat='ความชุก SCC สูงเพิ่มขึ้นตามวันให้นม — แนวโน้มแบบ Contagious mastitis (ติดต่อระหว่างการรีด) ควรตรวจเพาะเชื้อโคที่ SCC สูงเรื้อรัง';
+ else if(e.p-l.p>10)pat='ความชุก SCC สูงมากในช่วงต้นระยะการให้นม — แนวโน้มปัญหาช่วงพักท้อง/ช่วงคลอด หรือ Environmental mastitis';
+ else pat='โคที่ SCC สูงกระจายทุกช่วงวันให้นม — แนวโน้มแบบ Environmental mastitis';
+ $('#trend-note').innerHTML=`<p class="verdict">Trend: ${esc(pat)}</p><p class="note">สัดส่วนโค SCC >${st}: 0–99 DIM ${pct(e.p)} (n=${e.n}) · 100–199 DIM ${pct(mi.p)} (n=${mi.n}) · ≥200 DIM ${pct(l.p)} (n=${l.n}). เป็นข้อสังเกตเบื้องต้นจากรูปแบบข้อมูล ควรยืนยันด้วยผลเพาะเชื้อ</p>`;
+ // fresh & dry
+ const fd=freshDry(d),fv=fd.n?(fd.ni<10&&(fd.cure??100)>=85?['Excellent DCT','ok']:fd.ni<10?['การพักท้องควบคุมการติดเชื้อใหม่ได้ดี แต่การรักษาช่วงพักท้องยังหายไม่ครบ','ok']:['พบการติดเชื้อใหม่ช่วงพักท้อง/คลอดสูง ทบทวนการทำ Dry cow therapy และสุขาภิบาลคอกคลอด','bad']):['ไม่มีโค Fresh ที่มีผลตรวจก่อนพักท้อง','ok'];
+ $('#s-fresh').innerHTML=`<div class="mxwrap"><div class="scroll">${mx(fd,'Dry Off','Fresh '+thd(d))}</div><div class="rates"><div><span>โค Fresh (DIM ≤${S.set.freshD}) ที่มีผลก่อนพักท้อง</span><b>${fd.n}</b></div><div><span>Dry period cure rate</span><b>${pct(fd.cure)}</b></div><div><span>Dry period new infection</span><b>${pct(fd.ni)}</b></div></div></div><p class="verdict ${fv[1]}">${esc(fv[0])}</p><p class="note">Fresh = โคที่มี DIM ไม่เกิน ${S.set.freshD} วัน ณ วันตรวจองค์ประกอบน้ำนม · Dry off = ผลตรวจครั้งสุดท้ายก่อนวันพักท้อง (Last Dry Off Date) ไม่เกิน ${S.set.dryGap} วัน (${fd.nDry} ตัว); ถ้ายังไม่มีวันพักท้องในฐานข้อมูลฟาร์มที่นำเข้า ใช้ผลตรวจครั้งสุดท้ายภายใน ${S.set.dryWin} วันก่อนคลอดแทน (${fd.nCalv} ตัว) · ไม่มีผลก่อนพักท้อง ${fd.none.length} ตัว</p>`;
+ $('#s-freshlist').innerHTML=`<div class="filters" id="fd-f">${[['all','ทั้งหมด'],['hh','สูงทั้งก่อนพักท้องและตอน Fresh'],['lh','ติดเชื้อใหม่ช่วงพักท้อง'],['hl','หายช่วงพักท้อง'],['ll','ปกติทั้งสองช่วง']].map(([v,l],i)=>`<label><input type="radio" name="fdk" value="${v}" ${v===FDK?'checked':''}>${l} ${v==='all'?'':`(${fd[v]})`}</label>`).join('')}</div>
+ <div class="tbl" style="max-height:360px"><table id="fd-t"></table></div>`;
+ $$('#fd-f input').forEach(i=>i.addEventListener('change',()=>{FDK=i.value;renderFdList(fd)}));renderFdList(fd);$('#d-fresh-n').textContent=`· สูงทั้งก่อนพักท้องและตอน Fresh ${fd.hh} ตัว`;
+ const t=transition(d);
+ $('#s-lp').innerHTML=t?`<div class="mxwrap"><div class="scroll">${mx(t,thd(t.p),thd(d))}</div><div class="rates"><div><span>New Infection Rate</span><b>${pct(t.nir)}</b></div><div><span>Cure Rate</span><b>${pct(t.cure)}</b></div><div><span>โคที่มีผลทั้ง 2 เดือน</span><b>${t.hh+t.hl+t.lh+t.ll}</b></div></div></div><p class="verdict ${t.nir>=5?'bad':'ok'}">${t.nir>=5?'New infection rate ควรน้อยกว่า 5% — ฟาร์มอาจมีปัญหาการติดเชื้อใหม่/เต้านมอักเสบเรื้อรัง':'New infection rate อยู่ในเป้าหมาย (<5%)'}</p>`:'<p class="note">ไม่มีผลเดือนก่อนหน้า</p>';
+ if(t){renderLpList(t,d);$('#d-lp-n').textContent=`· สูงทั้งสองเดือน ${t.hh} ตัว · ติดเชื้อใหม่ ${t.lh} ตัว`}else{$('#s-lplist').innerHTML='<p class="note">ไม่มีผลเดือนก่อนหน้า</p>';$('#d-lp-n').textContent=''}
+ // proportion
+ const lo=A.cows.filter(c=>c.scc<=st),hi=A.cows.filter(c=>c.scc>st);const H=['กลุ่ม SCC','จำนวนตัว','% ของฝูง','นม (กก.) เฉลี่ย','% ของนมถังรวม','SCC เฉลี่ย','% SCC ถังรวม'];
+ const r1=grpRow('SCC ≤ '+st,lo,A),r2=grpRow('SCC > '+st,hi,A),dm=avg(lo.filter(c=>c.milk).map(c=>c.milk))-avg(hi.filter(c=>c.milk).map(c=>c.milk));
+ const pl=pc(lo.length,A.cows.length);
+ $('#s-prop').innerHTML=`<div class="scroll">${tbl(H,[r1,r2])}</div><div class="meter" aria-hidden="true"><i style="width:${pl}%"></i><u style="left:85%"></u></div><p class="verdict ${pl>=85?'ok':'bad'}">Target: SCC ≤ ${st} ควร ≥ 85% (ปัจจุบัน ${pct(pl)})</p>${isNaN(dm)?'':`<p class="note">โค SCC ≤${st} ให้นมเฉลี่ย${dm>=0?'มากกว่า':'น้อยกว่า'}โค SCC >${st} ประมาณ ${Math.abs(dm).toFixed(1)} กก./ตัว/วัน · ปริมาณนมจากฐานข้อมูลฟาร์ม (Weekly Average Yield)</p>`}`;
+ // first 40 DIM
+ const F40=A.cows.filter(c=>c.dim!=null&&c.dim<=S.set.f40),gs=[['ท้องที่ 1',F40.filter(c=>c.lact===1)],['ท้องที่ 2 ขึ้นไป',F40.filter(c=>c.lact>=2)],['ทุกท้อง',F40]];
+ const rows=[];for(const [l,g] of gs){const sub={cows:g,milkTot:sum(g.filter(c=>c.milk).map(c=>c.milk)),tot:sum(g.filter(c=>c.milk).map(c=>c.scc*c.milk))};const a=grpRow('',g.filter(c=>c.scc<=st),sub),b=grpRow('',g.filter(c=>c.scc>st),sub);a[0]=l+' · SCC ≤ '+st;b[0]=l+' · SCC > '+st;rows.push(a,b)}
+ const hp=pc(F40.filter(c=>c.scc>st).length,F40.length);
+ $('#s-f40').innerHTML=`<div class="scroll">${tbl(H,rows)}</div><p class="verdict ${hp>10?'bad':'ok'}">${hp>10?`โค ≤${S.set.f40} DIM ที่ SCC >${st} = ${pct(hp)} — ควรทบทวนการจัดการช่วงพักท้องและช่วงคลอด`:`โค ≤${S.set.f40} DIM ที่ SCC >${st} = ${pct(hp)} — ควบคุมช่วงพักท้องและช่วงคลอดได้ดี`}</p>`;
+ // share
+ const W=A.cows.filter(c=>c.milk),big=W.filter(c=>c.share>=S.set.share),sm=W.filter(c=>c.share<S.set.share);
+ const sr=(l,g)=>[l,g.length,pct(pc(g.length,W.length)),f1(sum(g.map(c=>c.milk))),f1(avg(g.map(c=>c.milk))),pct(A.milkTot?sum(g.map(c=>c.milk))/A.milkTot*100:null),f1(avg(g.map(c=>c.scc))),pct(A.tot?sum(g.map(c=>c.scc*c.milk))/A.tot*100:null)];
+ const bigS=A.tot?sum(big.map(c=>c.scc*c.milk))/A.tot*100:0;
+ $('#s-share').innerHTML=`<div class="scroll">${tbl(['Share','จำนวนตัว','% ของฝูง','นมรวม (กก.)','นมเฉลี่ย','% นมถังรวม','SCC เฉลี่ย','% SCC ถังรวม'],[sr('< '+S.set.share+'%',sm),sr('≥ '+S.set.share+'%',big),Object.assign(sr('ทั้งหมด',W),{cls:'tot'})])}</div><p class="verdict">โคที่มีส่วนแบ่ง SCC ในถังรวม ≥${S.set.share}% มีเพียง ${pct(pc(big.length,W.length))} ของจำนวนโค และ ${pct(A.milkTot?sum(big.map(c=>c.milk))/A.milkTot*100:0)} ของปริมาณนม แต่เป็นสัดส่วน ${pct(bigS)} ของ SCC ในถังรวม</p><p style="margin-top:8px">${big.sort((a,b)=>b.share-a.share).map(c=>`<span class="chip r" title="SCC ${c.scc} · นม ${c.milk}">${esc(c.id)} · ${c.share.toFixed(1)}%</span>`).join('')}</p><p class="note">SCC ถังรวมคำนวณ = Σ(SCC×นม)/Σนม = ${f0(A.milkTot?A.tot/A.milkTot:null)} ×1000 เซลล์/มล. (${W.length} ตัวที่มีข้อมูลปริมาณนม)</p>`;
+}
+
+/* ---------- report 1 ---------- */
+function r1Tables(A){
+ const st=S.set,n=A.cows.length,risk=[];
+ const cnt=k=>A.cows.filter(c=>c.fl[k]).length;
+ const ket=cnt('ket'),acid=cnt('acid'),mid=A.cows.filter(c=>c.fpr!=null&&c.fpr>=st.fprL&&c.fpr<=st.fprH).length;
+ risk.push(['F:P > '+st.fprH+' (sub ketosis)',ket,pct(pc(ket,n))],['F:P '+st.fprL+'–'+st.fprH+' (ปกติ)',mid,pct(pc(mid,n))],['F:P < '+st.fprL+' (sub acidosis)',acid,pct(pc(acid,n))],['ไขมัน < '+st.fat+'%',cnt('lf'),pct(pc(cnt('lf'),n))],['โปรตีน < '+st.prot+'%',cnt('lp'),pct(pc(cnt('lp'),n))],['MUN > '+st.mun+' mg/dL',cnt('mun'),pct(pc(cnt('mun'),n))],['SCC > '+st.high+',000',cnt('scc'),pct(pc(cnt('scc'),n))]);
+ const K=[['F:P','fpr','acid'],['Fat','fat','lf'],['Protein','prot','lp'],['MUN','mun','mun'],['SCC','scc','scc']];
+ const stage=[];
+ for(let s=1;s<=4;s++){const g=A.cows.filter(c=>c.stg===s);
+  stage.push([STG[s],g.length,f1(avg(g.map(c=>c.milk))),...K.map(([,f])=>f==='scc'?f0(avg(g.map(c=>c[f]))):f2(avg(g.map(c=>c[f]))))]);
+  stage.push(['  ↳ จำนวนเสี่ยง','','',...K.map(([,,k])=>g.filter(c=>c.fl[k]).length)]);
+  stage.push(['  ↳ ค่าเฉลี่ยกลุ่มเสี่ยง','','',...K.map(([,f,k])=>{const v=avg(g.filter(c=>c.fl[k]).map(c=>c[f]));return f==='scc'?f0(v):f2(v)})]);
+  stage.push(['  ↳ % ของฝูง','','',...K.map(([,,k])=>pct(pc(g.filter(c=>c.fl[k]).length,n)))]);
+ }
+ const t=Object.assign(['ทั้งฝูง',n,f1(avg(A.cows.map(c=>c.milk))),...K.map(([,f])=>f==='scc'?f0(avg(A.cows.map(c=>c[f]))):f2(avg(A.cows.map(c=>c[f]))))],{cls:'tot'});
+ const tr=Object.assign(['รวมโคเสี่ยง (% ฝูง)','','',...K.map(([,,k])=>`${cnt(k)} (${pct(pc(cnt(k),n))})`)],{cls:'tot'});
+ stage.push(t,tr);
+ const grp=(lbl,g)=>{const a=g.filter(c=>c.scc<200).length,b=g.filter(c=>c.scc>=200&&c.scc<=500).length,c2=g.filter(c=>c.scc>500).length;return{row:[lbl,g.length,f0(avg(g.map(c=>c.scc))),f2(avg(g.map(c=>c.ls))),a,pct(pc(a,g.length)),b,pct(pc(b,g.length)),c2,pct(pc(c2,g.length))],bar:{l:lbl,n:g.length,p:[pc(a,g.length),pc(b,g.length),pc(c2,g.length)]}}};
+ const wd=A.cows.filter(c=>c.dim!=null);
+ const dimG=[grp('<100 DIM',wd.filter(c=>c.dim<100)),grp('100–200 DIM',wd.filter(c=>c.dim>=100&&c.dim<=200)),grp('>200 DIM',wd.filter(c=>c.dim>200))];
+ const wl=A.cows.filter(c=>c.lact!=null);
+ const parG=[grp('ท้อง 1',wl.filter(c=>c.lact===1)),grp('ท้อง 2',wl.filter(c=>c.lact===2)),grp('ท้อง 3',wl.filter(c=>c.lact===3)),grp('ท้อง 4+',wl.filter(c=>c.lact>=4))];
+ return{risk,stage,dimG,parG,K};
+}
+const GH=['กลุ่ม','N','SCC เฉลี่ย','LS เฉลี่ย','<200,000','%','200,000–500,000','%','>500,000','%'];
+function renderR1(){
+ const d=S.round,A=analyze(d),T=r1Tables(A),st=S.set;
+ $('#r1-sub').textContent=`ผลตรวจวันที่ ${thd(d)} · ฐานข้อมูลฟาร์มวันที่ ${thd(S.farms[d]?.farmDate)} · DIM คำนวณ ณ วันตรวจ · ${A.cows.length} ตัวอย่าง`+(A.notInDb.length?` · ไม่พบในฐานข้อมูลฟาร์ม: ${A.notInDb.join(', ')}`:'');
+ $('#r1-risk').innerHTML=tbl(['เกณฑ์','จำนวนตัว','% ของโคที่ตรวจ'],T.risk);
+ $('#r1-stage').innerHTML=tbl(['ระยะการให้นม','โค','นม (กก./วัน)','F:P ratio','Fat %','Protein %','MUN','SCC'],T.stage);
+ $('#r1-dim').innerHTML=tbl(GH,T.dimG.map(g=>g.row));$('#r1-dimbar').innerHTML=bars(T.dimG.map(g=>g.bar));
+ $('#r1-par').innerHTML=tbl(GH.map((h,i)=>i?h:'ลำดับท้อง'),T.parG.map(g=>g.row));$('#r1-parbar').innerHTML=bars(T.parG.map(g=>g.bar));
+ const wd=A.cows.filter(c=>c.dim!=null&&c.fpr!=null);
+ scatter($('#f-fpr'),wd.map(c=>({x:c.dim,y:c.fpr,c:c.fl.acid?'var(--r)':c.fl.ket?'#c58a00':'#3e6fb0',tip:`${c.id} · DIM ${c.dim} · F:P ${c.fpr.toFixed(2)}`})),{xMax:450,yMin:0,yMax:3,yt:[0,.5,1,1.5,2,2.5,3],xl:'Days in milk',yl:'F:P ratio',lines:[{y:st.fprL,c:'var(--red)',t:'1.2'},{y:st.fprH,c:'#c58a00',t:'1.4'}]});
+ scatter($('#f-scc'),A.cows.filter(c=>c.dim!=null).map(c=>({x:c.dim,y:c.scc,c:c.scc>st.scc?'var(--r)':'#3e6fb0',tip:`${c.id} · DIM ${c.dim} · SCC ${c.scc}`})),{xMax:450,log:true,yMin:1,yMax:10000,yt:[1,10,100,1000,10000],fy:v=>v>=1000?v/1000+'k':v,xl:'Days in milk',yl:'SCC (×1000)',lines:[{y:st.scc,c:'var(--red)',t:'Target '+st.scc}]});
+ renderR1Table();
+}
+function renderR1Table(){
+ const A=analyze(S.round),q=$('#r1-q').value.trim().toLowerCase(),fs=$$('#r1-f input[type=checkbox]:checked').map(i=>i.value);
+ const rows=A.cows.filter(c=>(!q||c.id.toLowerCase().includes(q))&&fs.every(k=>c.fl[k])).sort((a,b)=>a.id.localeCompare(b.id));
+ const FL={acid:['Acidosis','r'],ket:['Ketosis','y'],lf:['ไขมันต่ำ',''],lp:['โปรตีนต่ำ',''],mun:['MUN สูง','b'],scc:['SCC สูง','r']};
+ $('#r1-t').innerHTML=`<thead><tr><th>เบอร์โค</th><th class="n">ท้อง</th><th class="n">DIM</th><th>ระยะ</th><th>สถานะ</th><th class="n">นม</th><th class="n">Fat</th><th class="n">Prot</th><th class="n">F:P</th><th class="n">Lact</th><th class="n">TS</th><th class="n">SnF</th><th class="n">MUN</th><th class="n">SCC</th><th class="n">LS</th><th>ความเสี่ยง</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${esc(c.id)}</td><td class="n">${c.lact??'-'}</td><td class="n">${c.dim??'-'}</td><td>${c.stg}</td><td>${esc(c.status||'-')}</td><td class="n">${f1(c.milk)}</td><td class="n">${f2(c.fat)}</td><td class="n">${f2(c.prot)}</td><td class="n">${f2(c.fpr)}</td><td class="n">${f2(c.lac)}</td><td class="n">${f2(c.ts)}</td><td class="n">${f2(c.snf)}</td><td class="n">${f1(c.mun)}</td><td class="n">${f0(c.scc)}</td><td class="n">${f1(c.ls)}</td><td>${Object.keys(FL).filter(k=>c.fl[k]).map(k=>`<span class="chip ${FL[k][1]}">${FL[k][0]}</span>`).join('')}</td></tr>`).join('')}</tbody>`;
+ $('#r1-count').textContent=`แสดง ${rows.length} จาก ${A.cows.length} ตัว`;
+}
+
+/* ---------- report 2 ---------- */
+const NOTES=['','เพาะเชื้อ พักท้อง','เพาะเชื้อ พิจารณายาฉีด','พิจารณาคัดทิ้ง','ติดตามเดือนหน้า','CMT รายเต้า'];
+const nkey=(d,id)=>(d+'__'+id).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');
+function cellCls(p,v){const st=S.set.scc;if(v==null)return'';if(v>st)return p==null||p<=st?'ny':'cr';if(p!=null&&p>st)return'cg';return''}
+function renderR2(){
+ const d=S.round,A=analyze(d),st=S.set,F=fmap(d);
+ const picks=A.cows.filter(c=>c.pick);const chr=picks.filter(c=>c.chr),out=picks.filter(c=>c.out);
+ $('#r2-sub').textContent=`ผลตรวจวันที่ ${thd(d)} · เกณฑ์: SCC >${st.scc},000 ติดกัน ≥${st.chrN} เดือน (รวมเดือนนี้) หรือ SCC ≥${st.out.toLocaleString()},000 ในเดือนนี้`;
+ $('#r2-kpi').innerHTML=[[picks.length,'โคที่ถูกคัดเลือกทั้งหมด'],[chr.length,`SCC >${st.scc} ติดกัน ≥${st.chrN} เดือน`],[out.length,`SCC ≥${st.out} (สูงผิดปกติ)`],[picks.filter(c=>!lastMgmt(c.id,d)).length,'ยังไม่เคยได้รับการจัดการ']].map(([v,t])=>`<div class="card"><b style="font-size:34px;line-height:1">${v}</b><div class="note">${t}</div></div>`).join('');
+ const mode=$('input[name=r2s]:checked').value;
+ const list=(mode==='chr'?chr:mode==='out'?out:mode==='none'?picks.filter(c=>!lastMgmt(c.id,d)):picks).sort((a,b)=>b.scc-a.scc);
+ const last=dates.filter(x=>x<=d).slice(-6);
+ $('#r2-sel').innerHTML=`<thead><tr><th>เบอร์โค</th><th>จัดการล่าสุด</th><th>เหตุผล</th><th class="n">ท้อง</th><th class="n">DIM</th><th>สถานะ</th><th class="n">นม</th>${last.map(x=>`<th class="n">${mon(x)}</th>`).join('')}<th class="n">ติดกัน</th><th>ผสมล่าสุด</th><th class="n">วันหลังผสม</th><th class="n">ครั้งผสม</th><th>คาดว่าพักท้อง</th><th>การจัดการรอบนี้</th></tr></thead><tbody>${list.map(c=>{const f=c.f||{},s=last.map(x=>{const r=tmap(x).get(c.id);return r?r.scc:null});const nk=nkey(d,c.id),nv=S.notes[nk]?.text||'';
+  return `<tr><td><b>${esc(c.id)}</b></td><td class="mg" data-id="${esc(c.id)}">${mgFlag(c.id,d)}</td><td>${c.chr?`<span class="chip r">ติดกัน ${c.run} เดือน</span>`:''}${c.out?'<span class="chip y">สูงผิดปกติ</span>':''}</td><td class="n">${c.lact??'-'}</td><td class="n">${c.dim??'-'}</td><td>${esc(f.status||'-')}</td><td class="n">${f1(c.milk)}</td>${s.map((v,i)=>`<td class="n" style="${v>st.scc?'color:var(--red);font-weight:600':''}">${v==null?'-':f0(v)}</td>`).join('')}<td class="n">${c.run}</td><td>${thd(f.lastBreed)}</td><td class="n">${f.dfb??'-'}</td><td class="n">${f.nBreed??'-'}</td><td>${thd(f.expDry)}</td><td><div class="note-in"><select data-k="${esc(nk)}" data-id="${esc(c.id)}" aria-label="การจัดการ ${esc(c.id)}">${NOTES.map(o=>`<option ${o===nv?'selected':''}>${esc(o)}</option>`).join('')}${nv&&!NOTES.includes(nv)?`<option selected>${esc(nv)}</option>`:''}</select><input type="text" data-k="${esc(nk)}" data-id="${esc(c.id)}" placeholder="บันทึกเพิ่ม" value="${esc(S.notes[nk]?.extra||'')}"></div></td></tr>`}).join('')}</tbody>`;
+ $('#r2-savenote').textContent=S.db?'บันทึกการจัดการจะถูกเก็บไว้กับรอบการตรวจนี้อัตโนมัติ':'บันทึกในเครื่องไม่ได้ — บันทึกการจัดการจะไม่ถูกเก็บถาวร';
+ renderGrid();renderMgmt();
+}
+function mgFlag(id,d){const m=lastMgmt(id,d);if(!m)return '<span class="chip">ยังไม่เคยจัดการ</span>';
+ return `<span class="chip ${m.d===d?'g':'b'}" title="${esc(thd(m.d))}">${m.d===d?'รอบนี้':esc(mon(m.d))}</span> <span class="note">${esc([m.text,m.extra].filter(Boolean).join(' · '))}</span>`}
+function renderMgmtFlags(){$$('#r2-sel td.mg').forEach(td=>td.innerHTML=mgFlag(td.dataset.id,S.round))}
+function renderMgmt(){
+ const st=S.set.scc,q=$('#mg-q').value.trim().toLowerCase(),act=$('#mg-act').value;
+ const all=Object.entries(S.notes).filter(([k,v])=>hasNote(v)).map(([k,v])=>({k,d:noteD(k,v),id:noteId(k,v),...v}));
+ const acts=[...new Set(all.map(x=>x.text).filter(Boolean))].sort();
+ const cur=$('#mg-act').value;$('#mg-act').innerHTML='<option value="">ทุกการจัดการ</option>'+acts.map(a=>`<option ${a===cur?'selected':''}>${esc(a)}</option>`).join('');
+ const rows=all.filter(x=>(!q||x.id.toLowerCase().includes(q))&&(!act||x.text===act)).sort((a,b)=>b.d.localeCompare(a.d)||a.id.localeCompare(b.id));
+ const out=rows.map(x=>{const i=dates.indexOf(x.d);const at=i>=0?tmap(x.d).get(x.id)?.scc:null;const nx=[1,2,3].map(j=>{const dd=dates[i+j];return dd?{d:dd,v:tmap(dd).get(x.id)?.scc??null}:null});
+  const lastV=[...nx].reverse().find(o=>o&&o.v!=null);let res='<span class="note">รอผลตรวจรอบถัดไป</span>';if(lastV)res=lastV.v<=st?'<span class="chip g">SCC ≤'+st+'</span>':'<span class="chip r">ยัง >'+st+'</span>';
+  return{x,at,nx,res}});
+ const done=out.filter(o=>o.nx.some(n=>n&&n.v!=null)),ok=done.filter(o=>o.res.includes('chip g')).length;
+ $('#mg-sum').textContent=`บันทึกการจัดการ ${rows.length} รายการ · มีผลตรวจหลังจัดการแล้ว ${done.length} รายการ · SCC กลับมา ≤${st},000 ในผลล่าสุดหลังจัดการ ${ok} รายการ${done.length?` (${pct(pc(ok,done.length))})`:''}`;
+ const sc=v=>v==null?'-':`<span style="${v>st?'color:var(--red);font-weight:600':''}">${f0(v)}</span>`;
+ $('#mg-t').innerHTML=`<thead><tr><th>รอบที่จัดการ</th><th>เบอร์โค</th><th>การจัดการ</th><th>บันทึกเพิ่ม</th><th class="n">SCC รอบนั้น</th><th class="n">รอบถัดไป 1</th><th class="n">รอบถัดไป 2</th><th class="n">รอบถัดไป 3</th><th>ผลหลังจัดการ</th><th>ที่มา</th></tr></thead><tbody>${out.map(({x,at,nx,res})=>`<tr><td>${esc(thd(x.d))}</td><td><b>${esc(x.id)}</b></td><td>${esc(x.text||'-')}</td><td>${esc(x.extra||'')}</td><td class="n">${sc(at)}</td>${nx.map(n=>`<td class="n">${n?`${sc(n.v)} <span class="note">${esc(mon(n.d))}</span>`:'-'}</td>`).join('')}<td>${res}</td><td class="note">${x.src?'ไฟล์ '+esc(String(x.src).replace(/^ไฟล์\s*/,'').replace(/\.xlsx?$/i,'')):'บันทึกในระบบ '+esc(thd((x.at||'').slice(0,10)))}</td></tr>`).join('')||'<tr><td colspan="10" class="note">ยังไม่มีบันทึกการจัดการ</td></tr>'}</tbody>`;
+}
+function renderGrid(){
+ const d=S.round,A=analyze(d),F=fmap(d),n=+$('#r2-n').value,cols=dates.filter(x=>x<=d).slice(-n),allCols=dates.filter(x=>x<=d);
+ const q=$('#r2-q').value.trim().toLowerCase(),only=$('#r2-only').checked,cur=$('#r2-milk').checked;
+ const byId=new Map(A.cows.map(c=>[c.id,c]));
+ let ids=F?[...F.keys()]:[...byId.keys()];for(const id of byId.keys())if(!ids.includes(id))ids.push(id);
+ ids=ids.filter(id=>(!q||id.toLowerCase().includes(q))&&(!only||byId.get(id)?.pick)&&(!cur||byId.has(id))).sort();
+ const ci=allCols.indexOf(cols[0]);
+ $('#r2-grid').innerHTML=`<thead><tr><th class="stick">เบอร์โค</th><th class="n">ท้อง</th><th>คลอด</th>${cols.map(x=>`<th class="n">${mon(x)}</th>`).join('')}<th class="n">DIM</th><th>สถานะ</th><th>For Breeding</th><th class="n">นม</th></tr></thead><tbody>${ids.map(id=>{const f=F?.get(id)||{},c=byId.get(id);
+  const v=allCols.slice(Math.max(ci-1,0)).map(x=>{const r=tmap(x).get(id);return r?r.scc:null});const off=ci>0?1:0;
+  return `<tr class="${c?.pick?'pick':''}"><td class="stick"><b>${esc(id)}</b></td><td class="n">${f.lact??'-'}</td><td>${thd(f.calving)}</td>${cols.map((x,i)=>{const val=v[i+off],p=i+off>0?v[i+off-1]:null;const cl=cellCls(p,val)||(val>S.set.scc?'hi':'');return `<td class="v ${cl}">${val==null?'-':val}</td>`}).join('')}<td class="n">${f.dim??'-'}</td><td>${esc(f.status||'-')}</td><td>${esc(f.forBreed||'')}</td><td class="n">${f1(f.milk)}</td></tr>`}).join('')}</tbody>`;
+}
+const noteD=(k,v)=>v&&v.d||k.split('__')[0], noteId=(k,v)=>v&&v.id||k.slice(k.indexOf('__')+2);
+const hasNote=v=>v&&(v.text||v.extra);
+function lastMgmt(id,upto){let best=null;for(const[k,v]of Object.entries(S.notes)){if(!hasNote(v)||noteId(k,v)!==id)continue;const d=noteD(k,v);if(d>upto)continue;if(!best||d>best.d)best={d,...v}}return best}
+async function saveNote(k){
+ const sel=document.querySelector(`select[data-k="${CSS.escape(k)}"]`),inp=document.querySelector(`input[data-k="${CSS.escape(k)}"]`);
+ const v={d:S.round,id:sel?sel.dataset.id:inp.dataset.id,text:sel?sel.value:'',extra:inp?inp.value.trim():'',at:new Date().toISOString()};S.notes[k]=v;
+ renderMgmtFlags();renderMgmt();
+ if(!S.db)return;try{await S.db.doc('notes/'+k).set(v);$('#r2-savenote').textContent='บันทึกแล้ว ✓'}catch(e){$('#r2-savenote').textContent='บันทึกไม่สำเร็จ: '+(e.message||e.code)}
+}
+
+/* ---------- import ---------- */
+const xd=v=>{if(v==null||v==='')return null;if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ if(typeof v==='number'){const t=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return t.toISOString().slice(0,10)}
+ const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+ m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;if(y>2400)y-=543;return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}
+ m=s.match(/(\d{1,2})\s*([ก-๙.]+)\s*(\d{4})/);if(m){const i=TH_M.findIndex(x=>m[2].startsWith(x)||x.startsWith(m[2].replace('.','')));const j=i>=0?i:TH_S.indexOf(m[2]);if(j>=0){let y=+m[3];if(y>2400)y-=543;return `${y}-${String(j+1).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}}
+ return null};
+const cid=v=>{if(v==null||v==='')return null;if(typeof v==='number'){const s=String(Math.round(v));return s.length<4?s.padStart(4,'0'):s}return String(v).trim()};
+const num=v=>{if(v==null||v==='')return null;const x=+String(v).replace(/,/g,'');return isNaN(x)?null:x};
+const TANK=/แทงค์|แท้งค์|แทงก์|ถัง|tank|นมรวม|bulk/i;
+function parseLabSheet(rows){
+ let h=-1;for(let i=0;i<Math.min(rows.length,40);i++){if((rows[i]||[]).some(c=>/ชื่อตัวอย่าง|ชื่อสัตว์/.test(String(c??''))) ){h=i;break}}
+ if(h<0)return null;const H=rows[h].map(c=>String(c??'').toLowerCase().replace(/\s/g,''));
+ const fi=re=>H.findIndex(x=>re.test(x));
+ const c={id:H.findIndex(x=>/ชื่อตัวอย่าง|ชื่อสัตว์/.test(x)),fat:fi(/^(%fat|fat\(%\))$/),prot:fi(/prot/),lact:fi(/^(%lactose|lact\(%\)|%lact)/),ts:fi(/^(%ts|ts\(%\))$/),snf:fi(/snf/),mun:fi(/mun|urea/),scc:fi(/scc|cells/)};
+ if(c.scc<0||c.id<0)return null;
+ let date=null;for(let i=0;i<h;i++){const r=rows[i]||[];for(let j=0;j<r.length;j++){const s=String(r[j]??'');if(/วันที่ทดสอบ|วันที่ตรวจ/.test(s)){for(let k=j+1;k<r.length;k++){if(r[k]!=null&&r[k]!==''){date=xd(r[k]);break}}if(date)break}}if(date)break}
+ if(!date){for(let i=0;i<h;i++)for(const v of rows[i]||[]){if(/วันที่รับตัวอย่าง/.test(String(v)))continue;}}
+ const out=[],tank=[];
+ for(let i=h+1;i<rows.length;i++){const r=rows[i]||[];if(/ค่ามาตรฐาน/.test(String(r[0]??'')))break;const id=cid(r[c.id]),scc=num(r[c.scc]);if(!id||scc==null)continue;
+  const g=k=>c[k]>=0?num(r[c[k]]):null;const rec=[id,g('fat'),g('prot'),g('lact'),g('ts'),g('snf'),g('mun'),scc];(TANK.test(id)?tank:out).push(rec)}
+ return{date,rows:out,tank};
+}
+function parseFarm(rows){
+ let h=-1;for(let i=0;i<Math.min(rows.length,20);i++){if((rows[i]||[]).some(c=>/cow\s*number/i.test(String(c??'')))){h=i;break}}
+ if(h<0)return null;const H=rows[h].map(c=>String(c??'').trim().toLowerCase());const ix=n=>H.indexOf(n.toLowerCase());
+ const M={id:'Cow Number',lact:'Lactation Number',calving:'Last Calving Date',dim:'Days in Lactation',lastBreed:'Last Breeding Date',dfb:'Days from Last Breeding',nBreed:'Number of Breedings',status:'Lactation Status',group:'Group',forBreed:'For Breeding',lastDry:'Last Dry Off Date',expDry:'Expected Dry Off Date',expCalv:'Expected Calving',milk:'Weekly Average Yield'};
+ const I={};for(const k in M)I[k]=ix(M[k]);if(I.id<0||I.lact<0)return null;const di=ix('Date');
+ const DT=['calving','lastBreed','lastDry','expDry','expCalv'];let fdate=null;const out=[];
+ for(let i=h+1;i<rows.length;i++){const r=rows[i]||[];const id=cid(r[I.id]);if(!id)continue;if(!fdate&&di>=0)fdate=xd(r[di]);
+  const lact=num(r[I.lact])||0;if(lact<1)continue;
+  out.push(FC.map(k=>{if(I[k]<0)return null;const v=r[I[k]];if(k==='id')return id;if(DT.includes(k))return xd(v);if(['status','group','forBreed'].includes(k))return v==null?null:String(v).trim();return num(v)}))}
+ return{farmDate:fdate,cols:FC,rows:out};
+}
+const readWb=file=>file.arrayBuffer().then(b=>XLSX.read(new Uint8Array(b),{type:'array',cellDates:false}));
+const sheetRows=ws=>XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+const UP={farm:null,lab:null};
+function upState(){
+ const ok=UP.farm&&UP.lab&&$('#in-date').value;$('#btn-save').disabled=!ok||typeof XLSX==='undefined';
+ if(UP.farm&&UP.lab){const ids=new Set(UP.farm.rows.map(r=>r[0]));const miss=UP.lab.rows.filter(r=>!ids.has(r[0])).map(r=>r[0]);
+  $('#up-msg').innerHTML=`<div class="msg">จับคู่ผลตรวจกับฐานข้อมูลฟาร์มได้ ${UP.lab.rows.length-miss.length}/${UP.lab.rows.length} ตัว${miss.length?' · ไม่พบ: '+esc(miss.join(', ')):''}${UP.farm.farmDate&&UP.farm.farmDate!==$('#in-date').value?`<br>หมายเหตุ: วันที่ฐานข้อมูลฟาร์ม (${thd(UP.farm.farmDate)}) ไม่ตรงกับวันตรวจ — ระบบจะคำนวณ DIM ณ วันตรวจจากวันคลอด`:''}${S.tests[$('#in-date').value]?'<br>มีรอบวันนี้อยู่แล้ว การบันทึกจะเขียนทับ':''}</div>`}
+}
+async function onFile(kind,file){
+ const info=$('#'+kind+'-info'),box=$('#d-'+kind);info.textContent='กำลังอ่านไฟล์…';box.classList.remove('ok');
+ try{if(typeof XLSX==='undefined')throw new Error('โหลดตัวอ่าน Excel ไม่สำเร็จ');const wb=await readWb(file);let res=null;
+  for(const n of wb.SheetNames){res=(kind==='farm'?parseFarm:parseLabSheet)(sheetRows(wb.Sheets[n]));if(res&&res.rows.length)break}
+  if(!res||!res.rows.length)throw new Error('ไม่พบหัวตารางที่ต้องการในไฟล์นี้');
+  UP[kind]=res;box.classList.add('ok');
+  if(kind==='farm')info.textContent=`✓ ${res.rows.length} ตัว (ท้อง ≥1) · วันที่ข้อมูล ${thd(res.farmDate)}`;
+  else{info.textContent=`✓ ${res.rows.length} ตัวอย่าง${res.tank.length?' + ถังรวม '+res.tank.length:''} · วันที่ตรวจ ${thd(res.date)}`;if(res.date)$('#in-date').value=res.date}
+  if(kind==='farm'&&!$('#in-date').value&&res.farmDate)$('#in-date').value=res.farmDate;
+ }catch(e){UP[kind]=null;info.textContent='อ่านไม่ได้: '+e.message}
+ upState();
+}
+async function saveRound(){
+ const d=$('#in-date').value;if(!d)return;const btn=$('#btn-save');btn.disabled=true;
+ const T={date:d,rows:UP.lab.rows,tank:UP.lab.tank,savedAt:new Date().toISOString()},F={farmDate:UP.farm.farmDate,cols:FC,rows:UP.farm.rows,savedAt:T.savedAt};
+ let msg='';
+ if(S.db){try{await S.db.doc('tests/'+d).set(T);await S.db.doc('farms/'+d).set(F);msg='บันทึกรอบการตรวจเรียบร้อย'}catch(e){msg='บันทึกลงที่เก็บข้อมูลไม่สำเร็จ ('+(e.message||e.code)+') — ใช้ข้อมูลในหน้านี้ชั่วคราว'}}
+ else msg='บันทึกในเครื่องไม่ได้ — ข้อมูลรอบนี้จะหายเมื่อปิดหน้า';
+ S.tests[d]=T;S.farms[d]=F;rebuild();S.round=d;renderAll();$('#up-msg').innerHTML=`<div class="msg">${esc(msg)} · <a href="#summary">ดูรายงาน</a></div>`;btn.disabled=false;
+}
+async function importProg(file){
+ const m=$('#prog-msg');m.textContent='กำลังอ่าน…';
+ try{const wb=await readWb(file);let n=0,fail=0;
+  for(const name of wb.SheetNames){if(!/^lab/i.test(name))continue;const rows=sheetRows(wb.Sheets[name]);const d=xd(rows[0]?.[1]);if(!d)continue;const res=parseLabSheet(rows);if(!res||!res.rows.length)continue;
+   const T={date:d,rows:res.rows,tank:res.tank,savedAt:new Date().toISOString(),src:name};S.tests[d]=T;n++;
+   if(S.db){try{await S.db.doc('tests/'+d).set(T)}catch(e){fail++}}m.textContent=`นำเข้า ${n} เดือน…`}
+  rebuild();renderAll();m.textContent=`นำเข้า ${n} เดือนแล้ว${fail?` (บันทึกไม่สำเร็จ ${fail} เดือน)`:''}${S.db?'':' — ยังไม่ได้บันทึกถาวร'}`;
+ }catch(e){m.textContent='อ่านไม่ได้: '+e.message}
+}
+
+/* ---------- settings & rounds ---------- */
+function renderSettings(){$('#set-form').innerHTML=SETL.map(([k,l])=>`<label style="display:grid;gap:4px;font-size:13px">${l}<input type="number" step="any" id="s-${k}" value="${S.set[k]}"></label>`).join('')}
+function renderRoundsTable(){
+ $('#rounds').innerHTML=`<thead><tr><th>วันที่ตรวจ</th><th class="n">ตัวอย่าง</th><th class="n">% SCC ≤${S.set.scc}</th><th class="n">SCC เฉลี่ย</th><th class="n">ถังรวม (แลบ)</th><th>ฐานข้อมูลฟาร์ม</th></tr></thead><tbody>${trend().slice().reverse().map(t=>`<tr><td>${thd(t.d)}</td><td class="n">${t.n}</td><td class="n">${pct(t.low)}</td><td class="n">${f0(t.mean)}</td><td class="n">${t.tank??'-'}</td><td>${S.farms[t.d]?'✓ '+thd(S.farms[t.d].farmDate):'—'}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------- excel export ---------- */
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลดไลบรารีไม่สำเร็จ'));document.head.appendChild(s)})}
+async function exportXlsx(){
+ const m=$('#x-msg');if(!S.dl){m.textContent='การดาวน์โหลดไฟล์ใช้ไม่ได้ในมุมมองนี้';return}
+ m.textContent='กำลังสร้างไฟล์…';
+ try{if(typeof ExcelJS==='undefined')await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+  const d=S.round,A=analyze(d),T=r1Tables(A),wb=new ExcelJS.Workbook(),st=S.set;
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  const hdr=ws=>{ws.getRow(1).font={bold:true};ws.getRow(1).fill=fill('FFD5DBE0');ws.views=[{state:'frozen',ySplit:1}]};
+  const add=(name,head,rows)=>{const ws=wb.addWorksheet(name);ws.addRow(head);rows.forEach(r=>ws.addRow(r));hdr(ws);ws.columns.forEach((c,i)=>c.width=i?12:24);return ws};
+  // R1 individual
+  const ws1=add('R1 รายตัว',['เบอร์โค','ท้อง','วันคลอด','DIM','ระยะ','สถานะ','นม','Fat','Protein','F:P','Lactose','TS','SnF','MUN','SCC','LS','Acidosis','Ketosis','ไขมันต่ำ','โปรตีนต่ำ','MUN สูง','SCC สูง'],
+   A.cows.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(c=>[c.id,c.lact,c.calv,c.dim,c.stg,c.status,c.milk,c.fat,c.prot,c.fpr==null?null:+c.fpr.toFixed(2),c.lac??null,c.ts,c.snf,c.mun,c.scc,+c.ls.toFixed(2),...['acid','ket','lf','lp','mun','scc'].map(k=>c.fl[k]?c.stg:'-')]));
+  ws1.eachRow((r,i)=>{if(i>1){for(let j=17;j<=22;j++)if(r.getCell(j).value!=='-')r.getCell(j).fill=fill('FFFFC7CE')}});
+  add('R1 สรุปความเสี่ยง',['เกณฑ์','จำนวนตัว','%'],T.risk);
+  add('R1 สรุปตามระยะ',['ระยะการให้นม','โค','นม','F:P','Fat','Protein','MUN','SCC'],T.stage);
+  add('SCC-DIM',GH,T.dimG.map(g=>g.row));add('SCC-Parity',GH,T.parG.map(g=>g.row));
+  // summary
+  const sw=wb.addWorksheet('สรุปภาพรวม');const t=transition(d),fd=freshDry(d);
+  sw.addRow(['Subclinical mastitis evaluation',thd(d)]).font={bold:true,size:14};
+  sw.addRow([]);sw.addRow(['Last & Previous',t?thd(t.p)+' → '+thd(d):'-']).font={bold:true};
+  if(t){sw.addRow(['','',`≤${st.scc} (เดือนนี้)`,`>${st.scc} (เดือนนี้)`]);sw.addRow(['เดือนก่อน',`>${st.scc}`,t.hl,t.hh]);sw.addRow(['เดือนก่อน',`≤${st.scc}`,t.ll,t.lh]);sw.addRow(['New infection rate',(t.nir??0)/100]);sw.addRow(['Cure rate',(t.cure??0)/100])}
+  sw.addRow([]);sw.addRow(['Fresh & Dry SCC']).font={bold:true};sw.addRow(['','',`Fresh ≤${st.scc}`,`Fresh >${st.scc}`]);sw.addRow(['Dry off',`>${st.scc}`,fd.hl,fd.hh]);sw.addRow(['Dry off',`≤${st.scc}`,fd.ll,fd.lh]);
+  sw.addRow(['เบอร์โค','กลุ่ม','วันพักท้อง','วันคลอด','SCC ก่อนพักท้อง','วันที่ผลก่อนพักท้อง','SCC ตอน Fresh']);fd.list.forEach(x=>sw.addRow([x.id,FDL[x.k][0],x.dOff||'-',x.calv,x.dry,x.dd,x.fresh]));
+  sw.addRow([]);sw.addRow(['SCC Proportion']).font={bold:true};sw.addRow(['กลุ่ม','จำนวนตัว','% ฝูง','นมเฉลี่ย','% นมถังรวม','SCC เฉลี่ย','% SCC ถังรวม']);
+  sw.addRow(grpRow('SCC ≤ '+st.scc,A.cows.filter(c=>c.scc<=st.scc),A));sw.addRow(grpRow('SCC > '+st.scc,A.cows.filter(c=>c.scc>st.scc),A));
+  sw.addRow([]);sw.addRow(['โคที่มีส่วนแบ่ง SCC ถังรวม ≥'+st.share+'%']).font={bold:true};sw.addRow(['เบอร์โค','SCC','นม','% share']);
+  A.cows.filter(c=>c.share>=st.share).sort((a,b)=>b.share-a.share).forEach(c=>sw.addRow([c.id,c.scc,c.milk,+c.share.toFixed(2)]));
+  sw.getColumn(1).width=26;[2,3,4,5,6,7].forEach(i=>sw.getColumn(i).width=14);
+  {const tw=wb.addWorksheet('ถังรวม');tw.addRow(['ตัวอย่าง',...TK.map(k=>k[1])]);hdr(tw);for(const r of tankOf(d))tw.addRow([r[0],...TK.map(k=>r[k[2]])]);tw.addRow(['ค่ามาตรฐานน้ำนมดิบ',...TK.map(k=>k[3]==null?'-':k[4]+k[3])]);const C=calcTank(A.cows);tw.addRow(['คำนวณจากโครายตัว',...TK.map(k=>C[k[0]]==null?null:+C[k[0]].toFixed(2))]);tw.addRow([]);tw.addRow(['ประวัติ']).font={bold:true};for(const x of dates.filter(x=>x<=d))for(const r of tankOf(x))tw.addRow([x+' '+r[0],...TK.map(k=>r[k[2]])]);tw.getColumn(1).width=28}
+  // R2 selection
+  const last=dates.filter(x=>x<=d).slice(-6);
+  add('R2 คัดเลือก',['เบอร์โค','เหตุผล','ท้อง','DIM','สถานะ','นม',...last.map(mon),'ติดกัน (เดือน)','ผสมล่าสุด','วันหลังผสม','ครั้งผสม','คาดว่าพักท้อง','จัดการล่าสุด','การจัดการรอบนี้','บันทึกเพิ่ม'],
+   A.cows.filter(c=>c.pick).sort((a,b)=>b.scc-a.scc).map(c=>{const f=c.f||{},k=nkey(d,c.id);return[c.id,[c.chr?`SCC>${st.scc} ติดกัน ${c.run} เดือน`:'',c.out?'สูงผิดปกติ':''].filter(Boolean).join(', '),c.lact,c.dim,f.status,c.milk,...last.map(x=>tmap(x).get(c.id)?.scc??'-'),c.run,f.lastBreed,f.dfb,f.nBreed,f.expDry,(m=>m?thd(m.d)+' '+[m.text,m.extra].filter(Boolean).join(' · '):'ยังไม่เคยจัดการ')(lastMgmt(c.id,d)),S.notes[k]?.text||'',S.notes[k]?.extra||'']}));
+  add('ประวัติการจัดการ',['รอบที่จัดการ','เบอร์โค','การจัดการ','บันทึกเพิ่ม','SCC รอบนั้น','ที่มา'],Object.entries(S.notes).filter(([k,v])=>hasNote(v)).map(([k,v])=>[noteD(k,v),noteId(k,v),v.text||'',v.extra||'',(S.tests[noteD(k,v)]?tmap(noteD(k,v)).get(noteId(k,v))?.scc:null)??'-',v.src?'ไฟล์เดิม':'บันทึกในระบบ']).sort((a,b)=>b[0].localeCompare(a[0])));
+  // R2 grid with colours
+  const cols=dates.filter(x=>x<=d),F=fmap(d);const gw=wb.addWorksheet('R2 SCC รายเดือน');
+  gw.addRow(['เบอร์โค','ท้อง','วันคลอด',...cols.map(thd),'คัดเลือก','DIM','Last Breeding','Days from Last Breeding','Number of Breedings','Lactation Status','For Breeding','Expected Dry Off','Weekly Avg Yield']);hdr(gw);gw.views=[{state:'frozen',xSplit:1,ySplit:1}];
+  const byId=new Map(A.cows.map(c=>[c.id,c]));const ids=[...(F?F.keys():byId.keys())].sort();
+  const CL={ny:'FFFFFF00',cr:'FFFF4F4F',cg:'FFD1E97B',hi:'FFFFE5E8'};
+  for(const id of ids){const f=F?.get(id)||{},v=cols.map(x=>tmap(x).get(id)?.scc??null);const row=gw.addRow([id,f.lact,f.calving,...v.map(x=>x??'-'),byId.get(id)?.pick?1:'',f.dim,f.lastBreed,f.dfb,f.nBreed,f.status,f.forBreed,f.expDry,f.milk]);
+   v.forEach((x,i)=>{const cl=cellCls(i?v[i-1]:null,x)||(x>st.scc?'hi':'');if(cl)row.getCell(4+i).fill=fill(CL[cl])})}
+  gw.getColumn(1).width=10;
+  const buf=await wb.xlsx.writeBuffer();
+  await S.dl.save({filename:`SCC_Subclinical_Report_${d}.xlsx`,data:new Uint8Array(buf)});m.textContent='ส่งไฟล์แล้ว';
+ }catch(e){m.textContent=e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'สร้างไฟล์ไม่สำเร็จ: '+(e.message||e.code)}
+}
+
+/* ---------- bulk tank ---------- */
+const tankOf=d=>(S.tests[d]&&S.tests[d].tank)||[];
+const TK=[['fat','Fat %',1,3.35,'>'],['prot','Protein %',2,3.00,'>'],['lac','Lactose %',3,null],['ts','TS %',4,12.00,'>'],['snf','SnF %',5,8.25,'>'],['mun','MUN',6,null],['scc','SCC ×1000',7,500,'<']];
+const tkOk=(k,v)=>{if(v==null||k[3]==null)return null;return k[4]==='>'?v>k[3]:v<k[3]};
+function calcTank(cows){const W=cows.filter(c=>c.milk),m=sum(W.map(c=>c.milk));const o={n:W.length,milk:m};
+ for(const k of ['fat','prot','lac','ts','snf','mun','scc']){const w=W.filter(c=>c[k]!=null),mm=sum(w.map(c=>c.milk));o[k]=mm?sum(w.map(c=>c[k]*c.milk))/mm:null}return o}
+function tline(el,labels,ser,o){chart(el,(W,H)=>{
+ const m={l:44,r:14,t:14,b:34},n=labels.length,xs=i=>m.l+(n<2?(W-m.l-m.r)/2:i/(n-1)*(W-m.l-m.r)),ys=v=>H-m.b-(v-o.min)/(o.max-o.min)*(H-m.t-m.b);
+ let s='';for(const t of o.ticks){const y=ys(t);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${t}</text>`}
+ const step=Math.ceil(n/(W<520?5:10));labels.forEach((l,i)=>{if((i%step===0&&n-1-i>=step*.6)||i===n-1)s+=`<text x="${xs(i)}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(l)}</text>`});
+ for(const L of o.refs||[]){const y=ys(L.y);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${L.c}" stroke-dasharray="6 4"/><text x="${L.left?m.l+4:W-m.r-4}" y="${L.left?y+14:y-5}" text-anchor="${L.left?'start':'end'}" font-size="11" fill="${L.c}">${esc(L.t)}</text>`}
+ for(const L of ser){let d='',pen=false;L.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+xs(i).toFixed(1)+','+ys(Math.min(v,o.max)).toFixed(1);pen=true});
+  s+=`<path d="${d}" fill="none" stroke="${L.c}" stroke-width="2" ${L.dash?'stroke-dasharray="5 4"':''}/>`;
+  L.v.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${xs(i).toFixed(1)}" cy="${ys(Math.min(v,o.max)).toFixed(1)}" r="${L.pt||3}" fill="${L.c}"><title>${esc(labels[i]+' · '+L.n+': '+(+v).toFixed(2))}</title></circle>`})}
+ return s;})}
+function renderTank(){
+ const d=S.round,A=analyze(d),tk=tankOf(d),C=calcTank(A.cows),st=S.set;
+ $('#tk-sub').textContent=`ผลตรวจวันที่ ${thd(d)} · ตัวอย่างถังรวมแยกออกจากข้อมูลรายตัวแล้ว (ไม่นำมาคำนวณในรายงาน 1 และ 2)`;
+ const fmt=(k,v)=>v==null?'-':k[0]==='scc'?f0(v):f2(v);
+ const cell=(k,v)=>{const ok=tkOk(k,v);return `<td class="n" style="${ok===false?'color:var(--red);font-weight:700':''}">${fmt(k,v)}${ok===false?' ✕':ok?' ✓':''}</td>`};
+ const head=`<thead><tr><th>ตัวอย่าง</th>${TK.map(k=>`<th class="n">${k[1]}</th>`).join('')}</tr></thead>`;
+ let body=tk.map(r=>`<tr><td><b>${esc(r[0])}</b></td>${TK.map(k=>cell(k,r[k[2]])).join('')}</tr>`).join('');
+ if(!tk.length)body=`<tr><td colspan="8" class="note">ไม่มีผลตรวจถังรวมในรอบนี้ (ในไฟล์ผลตรวจไม่มีแถวที่ชื่อขึ้นต้นด้วย "แทงค์/ถัง/นมรวม")</td></tr>`;
+ body+=`<tr><td>ค่ามาตรฐานน้ำนมดิบ</td>${TK.map(k=>`<td class="n note">${k[3]==null?'-':k[4]+k[3]}</td>`).join('')}</tr>`;
+ body+=`<tr><td>คำนวณจากโครายตัว (${C.n} ตัว, ${f0(C.milk)} กก.)</td>${TK.map(k=>`<td class="n">${fmt(k,C[k[0]])}</td>`).join('')}</tr>`;
+ if(tk.length)body+=`<tr class="tot"><td>ส่วนต่าง แลบ − คำนวณ</td>${TK.map(k=>{const a=tk[0][k[2]],b=C[k[0]];return `<td class="n">${a==null||b==null?'-':(a-b>0?'+':'')+(k[0]==='scc'?f0(a-b):f2(a-b))}</td>`}).join('')}</tr>`;
+ $('#tk-now').innerHTML=`<table>${head}<tbody>${body}</tbody></table>`;
+ const fails=tk.length?TK.filter(k=>tkOk(k,tk[0][k[2]])===false).map(k=>k[1].replace(' %','').replace(' ×1000','')):[];
+ $('#tk-title').textContent=!tk.length?'ถังรวม (Bulk tank) — ไม่มีผลตรวจรอบนี้':fails.length?`ถังรวม: ต่ำกว่ามาตรฐาน ${fails.join(', ')}`:`ถังรวม: ผ่านค่ามาตรฐานน้ำนมดิบ (SCC ${f0(tk[0][7])},000)`;
+ // simulation
+ const sc=g=>{const W=g.filter(c=>c.milk),m=sum(W.map(c=>c.milk));return m?sum(W.map(c=>c.scc*c.milk))/m:null};
+ const all=A.cows,sims=[['ทุกตัวที่ตรวจ',all],[`แยกโค share ≥${st.share}%`,all.filter(c=>!(c.share>=st.share))],['แยกโคที่ถูกคัดเลือก (รายงาน 2)',all.filter(c=>!c.pick)],[`แยกโค SCC ≥${st.out}`,all.filter(c=>c.scc<st.out)],[`แยกโค SCC >${st.high}`,all.filter(c=>c.scc<=st.high)]];
+ const base=sum(all.filter(c=>c.milk).map(c=>c.milk));
+ $('#tk-sim').innerHTML=tbl(['กรณี','โคที่ส่งนมเข้าถัง','นมเข้าถัง (กก./วัน)','นมที่แยกออก (กก./วัน)','SCC ถังรวมคำนวณ (×1000)'],sims.map(([l,g])=>{const m=sum(g.filter(c=>c.milk).map(c=>c.milk));return[l,g.filter(c=>c.milk).length,f1(m),f1(base-m),f0(sc(g))]}));
+ // history
+ const up=dates.filter(x=>x<=d),lab=up.map(x=>tankOf(x)[0]?.[7]??null),calc=up.map(x=>S.farms[x]?calcTank(analyze(x).cows).scc:null),mean=up.map(x=>avg([...tmap(x).values()].map(r=>r.scc)));
+ const mx=Math.max(600,...lab.filter(v=>v!=null),...calc.filter(v=>v!=null),...mean.filter(v=>v!=null));const top=Math.ceil(mx/200)*200;
+ const s1=[{n:'ถังรวม (แลบ)',v:lab,c:'#d7261e',pt:5},{n:'คำนวณจากรายตัว',v:calc,c:'#3e6fb0',pt:5},{n:'SCC เฉลี่ยรายตัว',v:mean,c:'#7d868f',dash:true,pt:2}];
+ tline($('#f-tank'),up.map(mon),s1,{min:0,max:top,ticks:Array.from({length:top/200+1},(_,i)=>i*200),refs:[{y:500,c:'var(--red)',t:'มาตรฐาน 500'},{y:st.scc,c:'#5aa33a',t:'เป้า '+st.scc}]});
+ $('#tk-leg').innerHTML=s1.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('');
+ const s2=[{n:'Fat',v:up.map(x=>tankOf(x)[0]?.[1]??null),c:'#c58a00',pt:5},{n:'Protein',v:up.map(x=>tankOf(x)[0]?.[2]??null),c:'#3e6fb0',pt:5},{n:'Lactose',v:up.map(x=>tankOf(x)[0]?.[3]??null),c:'#5aa33a',pt:5}];
+ tline($('#f-tank2'),up.map(mon),s2,{min:0,max:6,ticks:[0,1,2,3,4,5,6],refs:[{y:3.35,c:'#c58a00',t:'Fat 3.35'},{y:3,c:'#3e6fb0',t:'Prot 3.00',left:true}]});
+ $('#tk-leg2').innerHTML=s2.map(x=>`<span><i style="background:${x.c}"></i>${x.n} (แลบ)</span>`).join('');
+ const H=[];for(const x of up.slice().reverse())for(const r of tankOf(x))H.push([thd(x)+' · '+r[0],...TK.map(k=>fmt(k,r[k[2]]))]);
+ $('#tk-hist').innerHTML=H.length?tbl(['วันที่ตรวจ · ตัวอย่าง',...TK.map(k=>k[1])],H):'<p class="note" style="padding:12px">ยังไม่มีผลถังรวมในประวัติ</p>';
+}
+
+/* ---------- management history import ---------- */
+function parseMgmt(rows){
+ let h=-1,ic=-1;for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[];const j=r.findIndex(c=>String(c??'').trim().toUpperCase()==='ID');if(j>=0){h=i;ic=j;break}}
+ if(h<0)throw new Error('ไม่พบหัวตารางคอลัมน์ ID');
+ const H=rows[h]||[],data=rows.slice(h+1).filter(r=>r&&cid(r[ic]));
+ // round = latest header date column that has any SCC value
+ let round=null;H.forEach((c,j)=>{const d=typeof c==='number'&&c>40000&&c<60000?xd(c):(c instanceof Date?xd(c):null);if(d&&data.some(r=>typeof r[j]==='number')&&(!round||d>round))round=d});
+ // decision column = last column holding text in data rows, beyond the labelled header block
+ let lastHdr=-1;H.forEach((c,j)=>{if(c!=null&&String(c).trim()!=='')lastHdr=j});
+ let nc=-1;for(const r of data)for(let j=r.length-1;j>lastHdr;j--){if(r[j]!=null&&String(r[j]).trim()!==''&&isNaN(+r[j])){if(j>nc)nc=j;break}}
+ const notes=nc<0?[]:data.map(r=>({id:cid(r[ic]),text:String(r[nc]??'').trim()})).filter(x=>x.text);
+ return{round,notes,col:nc<0?null:XLSX.utils.encode_col(nc)};
+}
+let MGI=[];
+async function onMgFiles(files){
+ const box=$('#mg-prev');MGI=[];box.innerHTML='<div class="msg">กำลังอ่านไฟล์…</div>';
+ for(const f of files){try{const wb=await readWb(f);const r=parseMgmt(sheetRows(wb.Sheets[wb.SheetNames[0]]));MGI.push({file:f.name,...r})}catch(e){MGI.push({file:f.name,err:e.message,notes:[]})}}
+ const near=d=>{if(!d||S.tests[d])return d;let best=null;for(const x of dates)if(Math.abs(dn(x)-dn(d))<=20&&(!best||Math.abs(dn(x)-dn(d))<Math.abs(dn(best)-dn(d))))best=x;return best||d};
+ MGI.forEach(m=>{if(m.round)m.round=near(m.round)});
+ const ok=MGI.filter(m=>!m.err&&m.notes.length);
+ box.innerHTML=`<div class="tbl"><table><thead><tr><th>ไฟล์</th><th>รอบที่จัดการ</th><th>คอลัมน์การตัดสินใจ</th><th class="n">จำนวนรายการ</th><th>ตัวอย่าง</th></tr></thead><tbody>${MGI.map((m,i)=>m.err?`<tr><td>${esc(m.file)}</td><td colspan="4" style="color:var(--red)">${esc(m.err)}</td></tr>`:`<tr><td>${esc(m.file)}</td><td><input type="date" data-i="${i}" value="${esc(m.round||'')}" aria-label="รอบที่จัดการ"></td><td>${esc(m.col||'-')}</td><td class="n">${m.notes.length}</td><td class="note">${esc(m.notes.slice(0,3).map(n=>n.id+' '+n.text).join(' · '))}</td></tr>`).join('')}</tbody></table></div>
+ ${ok.length?`<p class="note">ถ้าโคตัวเดียวกันในรอบเดียวกันมีบันทึกที่กรอกในระบบอยู่แล้ว จะคงบันทึกในระบบไว้ ไม่เขียนทับ</p><button id="btn-mg">ยืนยันนำเข้า ${sum(ok.map(m=>m.notes.length))} รายการ</button>`:'<p class="note">ไม่พบรายการการจัดการในไฟล์ที่เลือก</p>'}<div id="mg-res"></div>`;
+ $$('#mg-prev input[type=date]').forEach(inp=>inp.addEventListener('change',()=>{MGI[+inp.dataset.i].round=inp.value}));
+ if(ok.length)$('#btn-mg').addEventListener('click',importMgmt);
+}
+async function importMgmt(){
+ const btn=$('#btn-mg');btn.disabled=true;const res=$('#mg-res');let n=0,skip=0,fail=0;
+ const todo=MGI.filter(m=>!m.err&&m.notes.length&&m.round);
+ for(const m of todo)for(const x of m.notes){const k=nkey(m.round,x.id),ex=S.notes[k];if(ex&&hasNote(ex)&&!ex.src){skip++;continue}
+  const v={d:m.round,id:x.id,text:x.text,extra:'',at:m.round,src:m.file};S.notes[k]=v;n++;
+  if(S.db){try{await S.db.doc('notes/'+k).set(v)}catch(e){fail++}}res.innerHTML=`<div class="msg">กำลังนำเข้า ${n}…</div>`}
+ renderR2();renderMgmt();
+ res.innerHTML=`<div class="msg ${fail?'err':''}">นำเข้า ${n} รายการ${skip?` · ข้าม ${skip} รายการที่มีบันทึกในระบบแล้ว`:''}${fail?` · บันทึกไม่สำเร็จ ${fail}`:''}${S.db?'':' — บันทึกในเครื่องไม่ได้'} · <a href="#group-mgmt">ดูประวัติการจัดการ</a></div>`;
+}
+
+/* ---------- backup / restore ---------- */
+const today=()=>{const t=new Date(Date.now()+7*36e5);return t.toISOString().slice(0,10)};
+async function backupJson(){
+ const m=$('#bak-msg');if(!S.dl){m.innerHTML='<div class="msg err">การดาวน์โหลดไฟล์ใช้ไม่ได้ในมุมมองนี้</div>';return}
+ const data={app:'scc-subclinical-evaluation',version:1,exportedAt:new Date().toISOString(),counts:{tests:dates.length,farms:Object.keys(S.farms).length,notes:Object.keys(S.notes).length},
+  tests:dates.map(d=>S.tests[d]),farms:S.farms,notes:S.notes,settings:S.set};
+ try{await S.dl.save({filename:`SCC_backup_${today()}.json`,data:JSON.stringify(data)});m.innerHTML=`<div class="msg">ส่งไฟล์สำรองแล้ว · ผลตรวจ ${data.counts.tests} รอบ · ฐานข้อมูลฟาร์ม ${data.counts.farms} รอบ · บันทึกการจัดการ ${data.counts.notes} รายการ</div>`}
+ catch(e){m.innerHTML=`<div class="msg err">${e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'สำรองไม่สำเร็จ: '+esc(e.message||e.code)}</div>`}
+}
+let BAK=null;
+async function readBackup(file){
+ const m=$('#bak-msg');BAK=null;
+ try{const j=JSON.parse(await file.text());if(j.app!=='scc-subclinical-evaluation'||!Array.isArray(j.tests))throw new Error('ไม่ใช่ไฟล์สำรองของระบบนี้');
+  const tests=j.tests.filter(t=>t&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&Array.isArray(t.rows));const farms=Object.entries(j.farms||{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&Array.isArray(v.rows));
+  const notes=Object.entries(j.notes||{}).filter(([k,v])=>/^[A-Za-z0-9_\-.~:@+]+$/.test(k)&&v&&typeof v==='object');
+  BAK={tests,farms,notes,settings:j.settings&&typeof j.settings==='object'?j.settings:null};
+  const ds=tests.map(t=>t.date).sort();
+  m.innerHTML=`<div class="msg">ไฟล์สำรองวันที่ ${esc(thd((j.exportedAt||'').slice(0,10)))} · ผลตรวจ ${tests.length} รอบ (${esc(thd(ds[0]))} – ${esc(thd(ds[ds.length-1]))}) · ฐานข้อมูลฟาร์ม ${farms.length} รอบ · บันทึก ${notes.length} รายการ<br>รอบที่วันตรงกับข้อมูลในระบบจะถูกเขียนทับ <button id="btn-restore" style="margin-left:8px">ยืนยันกู้คืน</button></div>`;
+  $('#btn-restore').addEventListener('click',restoreBackup);
+ }catch(e){m.innerHTML=`<div class="msg err">อ่านไฟล์ไม่ได้: ${esc(e.message)}</div>`}
+}
+async function restoreBackup(){
+ if(!BAK)return;const m=$('#bak-msg'),b=BAK;BAK=null;let done=0,fail=0;const total=b.tests.length+b.farms.length+b.notes.length+(b.settings?1:0);
+ const put=async(path,v)=>{if(S.db){try{await S.db.doc(path).set(v)}catch(e){fail++}}done++;m.innerHTML=`<div class="msg">กำลังกู้คืน ${done}/${total}…</div>`};
+ for(const t of b.tests){S.tests[t.date]=t;await put('tests/'+t.date,t)}
+ for(const[k,v]of b.farms){S.farms[k]=v;await put('farms/'+k,v)}
+ for(const[k,v]of b.notes){S.notes[k]=v;await put('notes/'+k,v)}
+ if(b.settings){const st={};for(const k in DEF){const v=+b.settings[k];st[k]=isNaN(v)||v<=0?DEF[k]:v}S.set=st;await put('config/settings',st)}
+ rebuild();S.round=null;renderAll();
+ m.innerHTML=`<div class="msg ${fail?'err':''}">กู้คืนเรียบร้อย ${done-fail}/${total} รายการ${fail?` · บันทึกไม่สำเร็จ ${fail} รายการ`:''}${S.db?'':' — บันทึกในเครื่องไม่ได้ ข้อมูลจะใช้ได้เฉพาะในหน้านี้'}</div>`;
+}
+
+/* ---------- report tab: xlsx writer ---------- */
+const XW=(()=>{
+ const colL=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+ const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+ const serial=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5+25569;
+ class Book{
+  constructor(font){this.font=font||{name:'Calibri',sz:11};this.sheets=[];this.fonts=[];this.fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'];this.borders=['<border><left/><right/><top/><bottom/><diagonal/></border>','<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>'];this.numFmts=[];this.xfs=[];this.dxfs=[];this.cache={};this.st({})}
+  fontId(o){const x=`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||this.font.sz}"/><color rgb="${o.color||'FF000000'}"/><name val="${o.name||this.font.name}"/></font>`;let i=this.fonts.indexOf(x);if(i<0){this.fonts.push(x);i=this.fonts.length-1}return i}
+  fillId(rgb){if(!rgb)return 0;const x=`<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;let i=this.fills.indexOf(x);if(i<0){this.fills.push(x);i=this.fills.length-1}return i}
+  fmtId(f){const B={'General':0,'0':1,'0.00':2,'#,##0':3,'0%':9,'0.00%':10};if(f==null)return 0;if(f in B)return B[f];let i=this.numFmts.indexOf(f);if(i<0){this.numFmts.push(f);i=this.numFmts.length-1}return 164+i}
+  st(o){const k=JSON.stringify(o);if(k in this.cache)return this.cache[k];
+   const al=o.h||o.v||o.wrap?`<alignment${o.h?` horizontal="${o.h}"`:''}${o.v?` vertical="${o.v}"`:''}${o.wrap?' wrapText="1"':''}/>`:'';
+   const f=this.fontId(o),fi=this.fillId(o.fill),nf=this.fmtId(o.fmt),bd=o.border?1:0;
+   this.xfs.push(`<xf numFmtId="${nf}" fontId="${f}" fillId="${fi}" borderId="${bd}" xfId="0"${nf?' applyNumberFormat="1"':''}${f?' applyFont="1"':''}${fi?' applyFill="1"':''}${bd?' applyBorder="1"':''}${al?' applyAlignment="1">'+al+'</xf>':'/>'}`);
+   return this.cache[k]=this.xfs.length-1}
+  dxf(fill,color){const x=`<dxf>${color?`<font><color rgb="${color}"/></font>`:''}${fill?`<fill><patternFill><bgColor rgb="${fill}"/></patternFill></fill>`:'<fill><patternFill patternType="none"><bgColor auto="1"/></patternFill></fill>'}</dxf>`;let i=this.dxfs.indexOf(x);if(i<0){this.dxfs.push(x);i=this.dxfs.length-1}return i}
+  sheet(name){const s=new Sheet(this,name);this.sheets.push(s);return s}
+  stylesXml(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${this.numFmts.length?`<numFmts count="${this.numFmts.length}">${this.numFmts.map((f,i)=>`<numFmt numFmtId="${164+i}" formatCode="${xe(f)}"/>`).join('')}</numFmts>`:''}<fonts count="${this.fonts.length}">${this.fonts.join('')}</fonts><fills count="${this.fills.length}">${this.fills.join('')}</fills><borders count="${this.borders.length}">${this.borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${this.xfs.length}">${this.xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="${this.dxfs.length}">${this.dxfs.join('')}</dxfs></styleSheet>`}
+  async build(){
+   const z=new JSZip(),S=this.sheets;let charts=0;
+   const ct=['<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>','<Default Extension="xml" ContentType="application/xml"/>','<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>','<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>','<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>','<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'];
+   const dn=[];
+   S.forEach((s,i)=>{const n=i+1;ct.push(`<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    if(s.af)dn.push(`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.name)}'!${s.af.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2')}</definedName>`);
+    let drawing='';
+    if(s.charts.length){const dnum=n;drawing=`<drawing r:id="rId1"/>`;z.file(`xl/worksheets/_rels/sheet${n}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${dnum}.xml"/></Relationships>`);
+     ct.push(`<Override PartName="/xl/drawings/drawing${dnum}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+     const anchors=[],rels=[];s.charts.forEach((c,j)=>{charts++;const cid=charts;ct.push(`<Override PartName="/xl/charts/chart${cid}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`);z.file(`xl/charts/chart${cid}.xml`,c.xml);rels.push(`<Relationship Id="rId${j+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${cid}.xml"/>`);
+      anchors.push(`<xdr:twoCellAnchor><xdr:from><xdr:col>${c.c0}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${c.r0}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${c.c1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${c.r1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${j+2}" name="Chart ${j+1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId${j+1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`)});
+     z.file(`xl/drawings/drawing${dnum}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${anchors.join('')}</xdr:wsDr>`);
+     z.file(`xl/drawings/_rels/drawing${dnum}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`)}
+    z.file(`xl/worksheets/sheet${n}.xml`,s.xml(drawing))});
+   z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">${ct.join('')}</Types>`);
+   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>');
+   z.file('docProps/app.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Excel</Application></Properties>');
+   z.file('docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Subclinical Mastitis Evaluation</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
+   z.file('xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${S.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${S.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+   z.file('xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${S.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${dn.length?`<definedNames>${dn.join('')}</definedNames>`:''}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+   z.file('xl/styles.xml',this.stylesXml());
+   return z.generateAsync({type:'uint8array',compression:'DEFLATE'});
+  }
+ }
+ class Sheet{
+  constructor(b,name){this.b=b;this.name=name.slice(0,31);this.rows=new Map();this.cols=[];this.merges=[];this.cf=[];this.af=null;this.freeze=null;this.charts=[];this.heights={}}
+  cell(r,c,o){if(!this.rows.has(r))this.rows.set(r,new Map());this.rows.get(r).set(c,o);return this}
+  v(r,c,v,s){if(v==null||v==='')return s!=null?this.cell(r,c,{s:this.b.st(s)}):this;if(v instanceof Date)v=v.toISOString().slice(0,10);
+   if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return this.cell(r,c,{n:serial(v),s:this.b.st({fmt:'d-mmm-yy',...(s||{})})});
+   return this.cell(r,c,typeof v==='number'&&isFinite(v)?{n:v,s:this.b.st(s||{})}:{t:String(v),s:this.b.st(s||{})})}
+  f(r,c,f,cache,s){return this.cell(r,c,{f,cache,s:this.b.st(s||{})})}
+  row(r,c0,vals,s){vals.forEach((v,i)=>this.v(r,c0+i,v,typeof s==='function'?s(i,v):s));return this}
+  width(c,w){this.cols[c]=w;return this}
+  cond(sqref,rules){this.cf.push({sqref,rules});return this}
+  xml(drawing){
+   const rows=[...this.rows.keys()].sort((a,b)=>a-b);let pr=1;
+   const data=rows.map(r=>{const cs=this.rows.get(r);return `<row r="${r}"${this.heights[r]?` ht="${this.heights[r]}" customHeight="1"`:''}>${[...cs.keys()].sort((a,b)=>a-b).map(c=>{const o=cs.get(c),ref=colL(c)+r,s=o.s?` s="${o.s}"`:'';
+     if(o.f!=null){const cv=o.cache;if(cv==null||(typeof cv==='number'&&!isFinite(cv)))return `<c r="${ref}"${s}><f>${xe(o.f)}</f></c>`;return typeof cv==='number'?`<c r="${ref}"${s}><f>${xe(o.f)}</f><v>${cv}</v></c>`:`<c r="${ref}"${s} t="str"><f>${xe(o.f)}</f><v>${xe(cv)}</v></c>`}
+     if(o.n!=null)return `<c r="${ref}"${s}><v>${o.n}</v></c>`;if(o.t!=null)return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(o.t)}</t></is></c>`;return `<c r="${ref}"${s}/>`}).join('')}</row>`}).join('');
+   const cols=this.cols.map((w,i)=>w?`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`:'').join('');
+   let fz='';if(this.freeze){const m=this.freeze.match(/([A-Z]+)(\d+)/);let x=0;for(const ch of m[1])x=x*26+ch.charCodeAt(0)-64;x--;const y=+m[2]-1;fz=`<pane${x?` xSplit="${x}"`:''}${y?` ySplit="${y}"`:''} topLeftCell="${this.freeze}" activePane="${x&&y?'bottomRight':y?'bottomLeft':'topRight'}" state="frozen"/>`}
+   const cf=this.cf.map(({sqref,rules})=>`<conditionalFormatting sqref="${sqref}">${rules.map(r=>{const p=pr++;
+     if(r.type==='expr')return `<cfRule type="expression" dxfId="${r.dxf}" priority="${p}"${r.stop?' stopIfTrue="1"':''}><formula>${xe(r.f)}</formula></cfRule>`;
+     if(r.type==='text')return `<cfRule type="containsText" dxfId="${r.dxf}" priority="${p}" operator="containsText" text="${xe(r.text)}"><formula>NOT(ISERROR(SEARCH("${xe(r.text)}",${r.cell})))</formula></cfRule>`;
+     return `<cfRule type="cellIs" dxfId="${r.dxf}" priority="${p}" operator="${r.op}"${r.stop?' stopIfTrue="1"':''}>${(Array.isArray(r.f)?r.f:[r.f]).map(x=>`<formula>${xe(x)}</formula>`).join('')}</cfRule>`}).join('')}</conditionalFormatting>`).join('');
+   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${this.af?'<sheetPr filterMode="0"/>':''}<sheetViews><sheetView workbookViewId="0"${this.b.sheets[0]===this?' tabSelected="1"':''}>${fz}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${data}</sheetData>${this.af?`<autoFilter ref="${this.af}"/>`:''}${this.merges.length?`<mergeCells count="${this.merges.length}">${this.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}${cf}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>${drawing||''}</worksheet>`}
+ }
+ // scatter chart XML: series [{name, xRef, yRef, x:[], y:[], marker:true|false, color}]
+ function scatterXml(o){
+  const t=s=>`<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="${o.tsz||1100}" b="1"/></a:pPr><a:r><a:rPr lang="en-US" sz="${o.tsz||1100}" b="1"/><a:t>${xe(s)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>`;
+  const cache=a=>`<c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="${a.length}"/>${a.map((v,i)=>typeof v==='number'&&isFinite(v)?`<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`:'').join('')}</c:numCache>`;
+  const ser=o.series.map((s,i)=>`<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:v>${xe(s.name)}</c:v></c:tx><c:spPr>${s.marker?'<a:ln w="19050"><a:noFill/></a:ln>':`<a:ln w="25400"><a:solidFill><a:srgbClr val="${s.color}"/></a:solidFill></a:ln>`}</c:spPr><c:marker>${s.marker?`<c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:srgbClr val="${s.color}"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>`:'<c:symbol val="none"/>'}</c:marker><c:xVal><c:numRef><c:f>${xe(s.xRef)}</c:f>${cache(s.x)}</c:numRef></c:xVal><c:yVal><c:numRef><c:f>${xe(s.yRef)}</c:f>${cache(s.y)}</c:numRef></c:yVal><c:smooth val="0"/></c:ser>`).join('');
+  const ax=(id,cross,pos,title,mn,mx,grid)=>`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/>${mx!=null?`<c:max val="${mx}"/>`:''}${mn!=null?`<c:min val="${mn}"/>`:''}</c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${grid?'<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>':''}${title?t(title):''}<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>${o.title?t(o.title):''}<c:autoTitleDeleted val="${o.title?0:1}"/><c:plotArea><c:layout/><c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${ser}<c:axId val="500100"/><c:axId val="500200"/></c:scatterChart>${ax(500100,500200,'b',o.xTitle,o.xMin,o.xMax,false)}${ax(500200,500100,'l',o.yTitle,o.yMin,o.yMax,true)}</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+ }
+ return{Book,colL,scatterXml,serial};
+})();
+const CDN={jszip:'vendor/jszip.min.js',pptx:'vendor/pptxgen.bundle.js'};
+async function need(lib){if(lib==='jszip'&&typeof JSZip==='undefined')await loadScript(CDN.jszip);if(lib==='pptx'&&typeof PptxGenJS==='undefined')await loadScript(CDN.pptx)}
+async function saveFile(name,data,msgEl){if(!S.dl){msgEl.textContent='การดาวน์โหลดไฟล์ใช้ไม่ได้ในมุมมองนี้';return}
+ try{await S.dl.save({filename:name,data});msgEl.textContent='ส่งไฟล์แล้ว: '+name}catch(e){msgEl.textContent=e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'ดาวน์โหลดไม่สำเร็จ: '+(e.message||e.code)}}
+const dash=v=>v==null||(typeof v==='number'&&!isFinite(v))?'-':v;
+const r2=v=>v==null||!isFinite(v)?null:Math.round(v*100)/100;
+const stgOf=dim=>dim==null?4:dim>305?4:dim>=201?3:dim>=101?2:1;
+
+/* ---------- Excel: original "Report ผลการตรวจคุณภาพน้ำนม" format ---------- */
+function buildReportBook(d){
+ const A=analyze(d),st=S.set,b=new XW.Book({name:'Calibri',sz:11}),cows=A.cows.slice().sort((a,b)=>a.id.localeCompare(b.id)),n=cows.length,L=n+2;
+ const H={b:true,h:'center',v:'center',wrap:true,border:true},Y='FFFFFF00';
+ // One Stop(1)
+ const s1=b.sheet('One Stop(1)');s1.v(1,1,d,{fill:Y,b:true,fmt:'d/m/yyyy'});
+ s1.row(2,0,['No.','ID','Lact. No.','Last Calving Date ','DIM','Repro status','Milk Yield (Kg/day)','%Fat','%Protein','%Lactose','%TS','%SnF','MUN(mg/dL)','SCC(cellsx1000)'],(i)=>i===6?{...H,fill:'FFFF0000',color:'FFFFFFFF'}:H);
+ cows.forEach((c,i)=>{const r=i+3;s1.row(r,0,[i+1,c.id,dash(c.lact),c.calv||'-',dash(c.dim),c.status||'-',dash(c.milk),dash(c.fat),dash(c.prot),dash(c.lac),dash(c.ts),dash(c.snf),dash(c.mun),c.scc])});
+ s1.af=`A2:N${L}`;s1.freeze='C3';[5,8,7,14,6,13,10,7,9,9,7,7,10,11].forEach((w,i)=>s1.width(i,w));s1.heights[2]=32;
+ // partial REPORT
+ const s2=b.sheet('partial REPORT'),O="'One Stop(1)'!";s2.f(1,1,`${O}B1`,null,{fill:Y,b:true,fmt:'d/m/yyyy'});s2.merges.push('B1:C1');
+ const yh=new Set([6,7,9,10,11,12]);
+ s2.row(2,0,['No.','cow ID','lactation','DIM','repro status','milking status','BCS','milk yield','F:P ratio','Fat','Prot','MUN','Cells(x1000/ml)','yeild gr.','','acidosis','low fat','low prot','high urea','high SCC','milking gr.','','P:F ratio'],(i)=>i===14||i===21?{}:yh.has(i)?{...H,fill:Y}:H);
+ const stg=(r)=>`IF(D${r}>305,4,IF(D${r}>=201,3,IF(D${r}>=101,2,1)))`;
+ cows.forEach((c,i)=>{const r=i+3,R=r,sg=c.stg;
+  s2.v(r,0,i+1);s2.f(r,1,`${O}B${R}`,c.id);s2.f(r,2,`${O}C${R}`,dash(c.lact));s2.f(r,3,`${O}E${R}`,dash(c.dim));s2.f(r,4,`${O}F${R}`,c.status||'-');s2.v(r,6,'-',{h:'center'});s2.f(r,7,`${O}G${R}`,dash(c.milk));
+  s2.f(r,8,`IF(OR(J${r}="-",K${r}="-"),"-",J${r}/K${r})`,c.fpr==null?'-':r2(c.fpr),{fmt:'0.00'});
+  s2.f(r,9,`${O}H${R}`,dash(c.fat));s2.f(r,10,`${O}I${R}`,dash(c.prot));s2.f(r,11,`${O}M${R}`,dash(c.mun));s2.f(r,12,`${O}N${R}`,c.scc);
+  s2.f(r,13,`IF(H${r}="-","-",IF(H${r}<${st.milk},"low","high"))`,c.milk==null?'-':c.milk<st.milk?'low':'high');
+  s2.f(r,15,`IF(I${r}>=${st.fprL},"-",${stg(r)})`,c.fl.acid?sg:'-');
+  s2.f(r,16,`IF(J${r}>=${st.fat},"-",${stg(r)})`,c.fl.lf?sg:'-');
+  s2.f(r,17,`IF(K${r}>=${st.prot},"-",${stg(r)})`,c.fl.lp?sg:'-');
+  s2.f(r,18,`IF(OR(L${r}="-",L${r}<=${st.mun}),"-",${stg(r)})`,c.fl.mun?sg:'-');
+  s2.f(r,19,`IF(M${r}<=${st.high},"-",${stg(r)})`,c.fl.scc?sg:'-');
+  s2.f(r,20,`IF(D${r}="-",4,${stg(r)})`,sg);
+  s2.f(r,22,`IF(OR(J${r}="-",K${r}="-"),"-",K${r}/J${r})`,c.fpr==null?'-':r2(1/c.fpr),{fmt:'0.00'});
+ });
+ const rg=c=>`$${c}$3:$${c}$${L}`;
+ const pink=b.dxf('FFFFC7CE'),yel=b.dxf('FFFFFF99'),grn=b.dxf('FFE2EFDA'),none=b.dxf(null);
+ s2.cond(`I3:I${L}`,[{op:'equal',f:'"-"',dxf:none,stop:true},{op:'lessThan',f:String(st.fprL),dxf:pink},{op:'greaterThan',f:String(st.fprH),dxf:yel},{op:'between',f:[String(st.fprL),String(st.fprH)],dxf:grn}]);
+ s2.cond(`J3:J${L}`,[{op:'equal',f:'"-"',dxf:none,stop:true},{op:'lessThan',f:String(st.fat),dxf:pink}]);
+ s2.cond(`K3:K${L}`,[{op:'equal',f:'"-"',dxf:none,stop:true},{op:'lessThan',f:String(st.prot),dxf:pink}]);
+ s2.cond(`L3:L${L}`,[{op:'equal',f:'"-"',dxf:none,stop:true},{op:'greaterThan',f:String(st.mun),dxf:pink}]);
+ s2.cond(`M3:M${L}`,[{op:'lessThan',f:'200',dxf:none,stop:true},{op:'between',f:['200','400'],dxf:b.dxf('FFFFFF79')},{op:'between',f:['401','600'],dxf:b.dxf('FFFFBD5D')},{op:'between',f:['601','800'],dxf:b.dxf('FFFF93C9')},{op:'greaterThanOrEqual',f:'801',dxf:b.dxf('FFFF0000')}]);
+ s2.cond(`N3:N${L}`,[{type:'text',text:'low',cell:'N3',dxf:pink},{type:'text',text:'high',cell:'N3',dxf:grn}]);
+ s2.af=`A2:W${L}`;s2.freeze='C3';[4.3,7,8.3,6.4,9.1,9,6.1,8.3,8.1,8.7,8,8,12.2,9.1,3,8,8,8,9,8,9,3,8].forEach((w,i)=>s2.width(i,w));s2.heights[2]=30;
+ // summary block (same layout as the original, placed under the data)
+ const s0=L+2,cnt=k=>A.cows.filter(c=>c.fl[k]).length,N=A.cows.length;const B={b:true},P1={fmt:'0.0'},PC={fmt:'0.0%'};
+ const ket=cnt('ket'),acid=cnt('acid'),mid=A.cows.filter(c=>c.fpr!=null&&c.fpr>=st.fprL&&c.fpr<=st.fprH).length;
+ s2.v(s0,5,'sub ketosis',B);s2.v(s0,7,'>'+st.fprH);s2.f(s0,8,`COUNTIF(${rg('I')},">${st.fprH}")`,ket);
+ s2.v(s0+1,7,st.fprL+'-'+st.fprH);s2.f(s0+1,8,`COUNTIFS(${rg('I')},">=${st.fprL}",${rg('I')},"<=${st.fprH}")`,mid);['MF <'+st.fat,'MP <'+st.prot,'MUN>'+st.mun,'SCC>'+st.high].forEach((t,i)=>s2.v(s0+1,9+i,t,B));
+ s2.v(s0+2,5,'sub acidosis',B);s2.v(s0+2,7,'<'+st.fprL);s2.f(s0+2,8,`COUNTIF(${rg('I')},"<${st.fprL}")`,acid);
+ [['J','<'+st.fat,'lf'],['K','<'+st.prot,'lp'],['L','>'+st.mun,'mun'],['M','>'+st.high,'scc']].forEach(([c,cr,k],i)=>s2.f(s0+2,9+i,`COUNTIF(${rg(c)},"${cr}")`,cnt(k)));
+ const t1=s0+6,tot=t1+11;
+ s2.v(s0+3,5,'% risked cow/herd',B);'IJKLM'.split('').forEach((c,i)=>s2.f(s0+3,8+i,`${'OPQRS'[i]}${tot}`,null,PC));
+ s2.v(t1-1,14,'% คิดจากวัวที่มีค่าไม่ได้ตามมาตรฐานทั้งหมด');
+ s2.row(t1,1,['Parity','','cows'],B);['F:P ratio','low fat','low prot','high urea','high SCC'].forEach((t,i)=>s2.v(t1,8+i,t,B));['%acidosis','%low fat','%low prot','%high urea','%high SCC'].forEach((t,i)=>s2.v(t1,14+i,t,B));
+ const lab=[['early lact','(1-100 DIM)'],['mid lact','(101-200 DIM)'],['late lact','(201-305 DIM)'],['far off','(>305 DIM-dry)']],FL='PQRST',VC='IJKLM',KK=['acid','lf','lp','mun','scc'],FF=['fpr','fat','prot','mun','scc'];
+ for(let p=1;p<=5;p++){const r=t1+p;s2.f(r,0,p<5?`COUNTIF($C$3:$C$${L},${p})`:`COUNTIF($C$3:$C$${L},">=5")`,A.cows.filter(c=>p<5?c.lact===p:c.lact>=5).length);s2.v(r,1,p<5?p:'5+')}
+ lab.forEach(([a,bb],k)=>{const r=t1+1+k*2,sg=k+1,g=A.cows.filter(c=>c.stg===sg);s2.v(r,2,a,B);s2.v(r,4,bb);
+  s2.f(r,3,sg===4?`COUNTIF($U$3:$U$${L},4)`:`COUNTIF($U$3:$U$${L},${sg})`,g.length);s2.v(r,7,'risked cows');
+  VC.split('').forEach((c,i)=>{const nr=g.filter(x=>x.fl[KK[i]]).length;s2.f(r,8+i,`COUNTIF($${FL[i]}$3:$${FL[i]}$${L},${sg})`,nr);s2.f(r,14+i,`IF(${c}${tot}=0,0,100*${c}${r}/${c}${tot})`,cnt(KK[i])?100*nr/cnt(KK[i]):0,P1)});
+  s2.v(r+1,7,'Avg. all');VC.split('').forEach((c,i)=>s2.f(r+1,8+i,`IFERROR(AVERAGEIFS($${c}$3:$${c}$${L},$U$3:$U$${L},${sg}),"-")`,r2(avg(g.map(x=>x[FF[i]]))),{fmt:'0.00'}))});
+ s2.v(tot-1,6,'fx');s2.v(tot-1,7,'AVG total ');VC.split('').forEach((c,i)=>s2.f(tot-1,8+i,`AVERAGE($${c}$3:$${c}$${L})`,r2(avg(A.cows.map(x=>x[FF[i]]))),{fmt:'0.00'}));
+ s2.v(tot-1,14,'คิดจากวัวทั้งฝูง');
+ s2.v(tot,2,'total',B);s2.f(tot,3,`SUM(D${t1+1},D${t1+3},D${t1+5},D${t1+7})`,N,B);VC.split('').forEach((c,i)=>{s2.f(tot,8+i,`SUM(${c}${t1+1},${c}${t1+3},${c}${t1+5},${c}${t1+7})`,cnt(KK[i]),B);s2.f(tot,14+i,`${c}${tot}/$D$${tot}`,N?cnt(KK[i])/N:0,PC)});
+ // second table
+ const t2=tot+3;s2.v(t2,3,'cows',B);s2.v(t2,6,'Milk (kg/c/d)',B);['F:P ratio','Fat','Protein','Urea','SCC'].forEach((t,i)=>s2.v(t2,8+i,t,B));['low FPR','low fat','low prot','high urea','high SCC'].forEach((t,i)=>s2.v(t2,14+i,t,B));
+ lab.forEach(([a,bb],k)=>{const r=t2+1+k*5,sg=k+1,g=A.cows.filter(c=>c.stg===sg),rr=t1+1+k*2;s2.v(r,2,a,B);s2.v(r,4,bb);s2.f(r,3,`D${rr}`,g.length);
+  s2.f(r,6,`IFERROR(AVERAGEIFS($H$3:$H$${L},$U$3:$U$${L},${sg}),"-")`,r2(avg(g.map(x=>x.milk))),{fmt:'0.0'});
+  s2.v(r,7,'all cows');VC.split('').forEach((c,i)=>s2.f(r,8+i,`$D${r}`,g.length));
+  s2.v(r+1,7,'Avg. all');VC.split('').forEach((c,i)=>s2.f(r+1,8+i,`${c}${rr+1}`,r2(avg(g.map(x=>x[FF[i]]))),{fmt:'0.00'}));
+  s2.v(r+2,7,'risked cows');VC.split('').forEach((c,i)=>{const nr=g.filter(x=>x.fl[KK[i]]).length;s2.f(r+2,8+i,`${c}${rr}`,nr);s2.f(r+2,14+i,`${c}${r+2}/$D$${tot}`,N?nr/N:0,PC)});
+  s2.v(r+3,7,'Avg. risk');VC.split('').forEach((c,i)=>s2.f(r+3,8+i,`IFERROR(AVERAGEIFS($${c}$3:$${c}$${L},$${FL[i]}$3:$${FL[i]}$${L},${sg}),"-")`,r2(avg(g.filter(x=>x.fl[KK[i]]).map(x=>x[FF[i]]))),{fmt:'0.00'}));
+  s2.v(r+4,7,'% sharing');VC.split('').forEach((c,i)=>s2.f(r+4,8+i,`${'OPQRS'[i]}${rr}`,null,P1))});
+ const e=t2+21,tk=tankOf(d)[0];s2.v(e,6,'ถังรวม',B);if(tk){s2.v(e,8,r2(tk[1]/tk[2]),{fmt:'0.00'});s2.v(e,9,tk[1]);s2.v(e,10,tk[2]);s2.v(e,11,tk[6]);s2.v(e,12,tk[7])}else s2.v(e,8,'ไม่มีผลถังรวม');
+ s2.v(e+1,6,'AVG total ',B);VC.split('').forEach((c,i)=>s2.f(e+1,8+i,`${c}${tot-1}`,null,{fmt:'0.00'}));
+ s2.v(e+2,6,'total risk',B);VC.split('').forEach((c,i)=>s2.f(e+2,8+i,`${c}${tot}`,cnt(KK[i])));
+ // SCC sheet + chart
+ const s3=b.sheet('SCC');s3.row(1,2,['ID','Lact. No.','DIM','Repro status','Preg / Non preg','SCC(cellsx1000)','milk yield','TARGET'],(i)=>i===6?{...H,fill:'FFFF0000',color:'FFFFFFFF'}:H);
+ cows.forEach((c,i)=>{const r=i+2;s3.row(r,2,[c.id,dash(c.lact),dash(c.dim),c.status||'-',c.status==='Pregnant'?'Preg':'Non preg',c.scc,dash(c.milk),st.scc])});
+ s3.af=`C1:I${n+1}`;[0,0,8,8,6,12,13,15,10,8].forEach((w,i)=>w&&s3.width(i,w));
+ const xs=cows.map(c=>c.dim),ys=cows.map(c=>c.scc),tg=cows.map(()=>st.scc),xr=`'SCC'!$E$2:$E$${n+1}`;
+ s3.charts.push({c0:10,r0:0,c1:24,r1:26,xml:XW.scatterXml({title:'Somatic cell count - Days in milk',xTitle:'Days in milk',yTitle:'SCC(cellsx1000)',xMin:0,yMin:0,series:[{name:'SCC(cellsx1000)',xRef:xr,yRef:`'SCC'!$H$2:$H$${n+1}`,x:xs,y:ys,marker:true,color:'4472C4'},{name:'TARGET',xRef:xr,yRef:`'SCC'!$J$2:$J$${n+1}`,x:xs,y:tg,marker:false,color:'ED7D31'}]})});
+ // SCC-DIM & SCC-Parity
+ const T=r1Tables(A),bins=[[0,199.999],[200,500],[500.0001,1e9]];
+ const sortSheet=(name,arr,tblCol,title,labels,cond,grp)=>{const s=b.sheet(name);s.row(1,0,['ID','Lact. No.','Last Calving Date ','DIM','Repro status','Preg / Non preg','SCC(cellsx1000)','milk yield'],(i)=>i===7?{...H,fill:'FFFF0000',color:'FFFFFFFF'}:H);
+  arr.forEach((c,i)=>s.row(i+2,0,[c.id,dash(c.lact),c.calv||'-',dash(c.dim),c.status||'-',c.status==='Pregnant'?'Preg':'Non preg',c.scc,dash(c.milk)]));
+  const m=arr.length+1,c0=tblCol,C=k=>XW.colL(c0+k),Gr=`$G$2:$G$${m}`;s.v(1,c0+3,title,{b:true,h:'center',fill:'FFD9D9D9'});s.merges.push(`${C(3)}1:${C(8)}1`);
+  s.row(2,c0,[labels.head,'N','mean SCC','<200000','%','200000-500000','%','>500000','%'],{...H,fill:'FFD9D9D9'});
+  labels.rows.forEach((lb,k)=>{const r=3+k,g=grp[k],cd=cond[k];s.v(r,c0,lb,{b:true,h:'center',border:true});
+   s.f(r,c0+1,`COUNTIFS(${cd})`,g.length,{border:true,h:'center'});s.f(r,c0+2,`IFERROR(AVERAGEIFS(${Gr},${cd}),0)`,Math.round(avg(g.map(x=>x.scc))||0),{border:true,h:'center',fmt:'0'});
+   bins.forEach(([lo,hi],j)=>{const nb=g.filter(x=>x.scc>=lo&&x.scc<=hi).length;s.f(r,c0+3+j*2,`COUNTIFS(${cd},${Gr},">=${lo}",${Gr},"<=${hi}")`,nb,{border:true,h:'center'});s.f(r,c0+4+j*2,`IF(${C(1)}${r}=0,0,${C(3+j*2)}${r}/${C(1)}${r}*100)`,g.length?nb/g.length*100:0,{border:true,h:'center',fmt:'0'})})});
+  const tr=3+labels.rows.length;s.v(tr,c0,'total',{b:true});[1,3,5,7].forEach(k=>s.f(tr,c0+k,`SUM(${C(k)}3:${C(k)}${tr-1})`,null,{b:true,h:'center'}));
+  [10,8,11,7,13,10,13,10].forEach((w,i)=>s.width(i,w));for(let k=0;k<9;k++)s.width(c0+k,k===0?10:k===5?14:9);return s};
+ const wd=A.cows.filter(c=>c.dim!=null).sort((a,b)=>a.dim-b.dim||a.scc-b.scc),Dr=`$D$2:$D$${wd.length+1}`;
+ sortSheet('SCC-DIM',wd,19,'Percent within stage of lactation',{head:'DIM',rows:['<100','100-200','>200']},[`${Dr},"<100"`,`${Dr},">=100",${Dr},"<=200"`,`${Dr},">200"`],[wd.filter(c=>c.dim<100),wd.filter(c=>c.dim>=100&&c.dim<=200),wd.filter(c=>c.dim>200)]);
+ const wl=A.cows.filter(c=>c.lact!=null).sort((a,b)=>a.lact-b.lact||a.scc-b.scc),Lr=`$B$2:$B$${wl.length+1}`;
+ sortSheet('SCC-Parity',wl,18,'Percent within each parity',{head:'Parity',rows:['1','2','3','4+']},[`${Lr},1`,`${Lr},2`,`${Lr},3`,`${Lr},">=4"`],[wl.filter(c=>c.lact===1),wl.filter(c=>c.lact===2),wl.filter(c=>c.lact===3),wl.filter(c=>c.lact>=4)]);
+ return b;
+}
+/* ---------- Excel: original "การจัดการ subclinical mastitis" format ---------- */
+function buildMgmtBook(d){
+ const A=analyze(d),F=fmap(d),b=new XW.Book({name:'Arial',sz:10}),s=b.sheet('Sheet1'),cols=dates.filter(x=>x<=d),byId=new Map(A.cows.map(c=>[c.id,c]));
+ const ids=F?[...F.keys()].sort():[...byId.keys()].sort(),M=cols.length,c0=4,flag=c0+M,db=flag+1,note=db+9,last=ids.length+2;
+ s.v(1,1,d,{fmt:'mmm-yy'});
+ s.v(2,1,'ID',{b:true});s.v(2,2,'Lact no',{b:true});s.v(2,3,'Calving',{b:true});cols.forEach((x,i)=>s.v(2,c0+i,x,{b:true,fmt:'d-mmm-yy'}));
+ ['ID','Days in Lactation','Last Breeding Date','Days from Last Breeding','Number of Breedings','Lactation Status','For Breeding','Expected Dry Off Date','Weekly Average Yield'].forEach((t,i)=>s.v(2,db+i,t,i===8?{b:true,fill:'FFABE1F3',wrap:true}:{b:true,wrap:true}));
+ s.heights[2]=40;
+ ids.forEach((id,i)=>{const r=i+3,f=F?.get(id)||{},c=byId.get(id);s.v(r,1,id);s.v(r,2,f.lact);s.v(r,3,f.calving,{fmt:'d-mmm-yy'});
+  cols.forEach((x,j)=>{const t=tmap(x).get(id);s.v(r,c0+j,t?t.scc:'-',{h:'right'})});
+  if(c&&c.pick)s.v(r,flag,1);
+  s.v(r,db,id);s.v(r,db+1,f.dim);s.v(r,db+2,f.lastBreed,{fmt:'d-mmm-yy'});s.v(r,db+3,f.dfb);s.v(r,db+4,f.nBreed);s.v(r,db+5,f.status);s.v(r,db+6,f.forBreed);s.v(r,db+7,f.expDry,{fmt:'d-mmm-yy'});s.v(r,db+8,f.milk);
+  const nt=S.notes[nkey(d,id)];if(nt&&(nt.text||nt.extra))s.v(r,note,[nt.text,nt.extra].filter(Boolean).join(' · '))});
+ const L=XW.colL,first=L(c0),lastC=L(c0+M-1);
+ if(M>1)s.cond(`${L(c0+1)}3:${lastC}${last}`,[{type:'expr',f:`AND(${first}3="-",${L(c0+1)}3<200)`,dxf:b.dxf(null),stop:true},{type:'expr',f:`AND(${first}3="-",${L(c0+1)}3>199)`,dxf:b.dxf('FFFFFF00'),stop:true},{type:'expr',f:`AND(${first}3<200,${L(c0+1)}3>199)`,dxf:b.dxf('FFFFFF00'),stop:true},{type:'expr',f:`AND(${first}3>199,${L(c0+1)}3<200)`,dxf:b.dxf('FFD1E97B'),stop:true},{type:'expr',f:`AND(${first}3>=200,${L(c0+1)}3>199)`,dxf:b.dxf('FFFF4F4F'),stop:true}]);
+ s.cond(`${first}3:${lastC}${last}`,[{op:'equal',f:'""',dxf:b.dxf(null),stop:true},{op:'equal',f:'"-"',dxf:b.dxf(null),stop:true},{op:'greaterThan',f:'200',dxf:b.dxf('FFFFE5E8')}]);
+ s.af=`B2:${L(note)}${last}`;s.width(0,3);s.width(2,9.2);s.width(3,15.7);for(let j=0;j<M;j++)s.width(c0+j,10);s.width(flag,4);[10,8.9,14.6,8.9,8.9,16.1,8.9,15,8.9].forEach((w,i)=>s.width(db+i,w));s.width(note,24);
+ return b;
+}
+/* ---------- chart image for slides ---------- */
+const CSSV={'var(--line)':'#d9d9d9','var(--mute)':'#595959','var(--red)':'#d7261e','var(--r)':'#e8443a','var(--y)':'#f2d21b','var(--g)':'#93c955','var(--ink)':'#222222','currentColor':'#222222'};
+async function chartPng(fn,W,H){
+ const box=document.createElement('div');box.className='fig';box.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${H}px;min-height:0`;document.body.appendChild(box);
+ fn(box);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ let svg=box.querySelector('svg').innerHTML;for(const k in CSSV)svg=svg.split(k).join(CSSV[k]);box.remove();
+ const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Tahoma, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/>${svg}</svg>`;
+ const img=new Image(),url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));
+ await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('วาดกราฟไม่สำเร็จ'));img.src=url});
+ const k=2,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);g.drawImage(img,0,0);URL.revokeObjectURL(url);return cv.toDataURL('image/png');
+}
+/* ---------- PowerPoint ---------- */
+const GUIDE=[[1,'>15','<200','open','AI, milk checked'],[2,'>15','<200','preg','milk checked'],[3,'>15','>200','open','AI, milk checked or culled'],[4,'>15','>200','preg','milk checked and DRY'],[5,'<15','<200','open','AI, milk checked or culled'],[6,'<15','<200','preg','milk checked and DRY'],[7,'<15','>200','open','culled'],[8,'<15','>200','preg','milk checked and DRY']];
+const isPreg=c=>c.status==='Pregnant'||c.status==='Dry';
+function guideGroup(c){if(c.milk==null||c.dim==null)return null;const hiM=c.milk>15,early=c.dim<200,p=isPreg(c);return(hiM?0:4)+(early?0:2)+(p?2:1)}
+function run400(id,upto){const s=series(id,upto);let n=0;for(let i=s.length-1;i>=0;i--){if(s[i]!=null&&s[i]>400)n++;else break}return n}
+async function buildPpt(d,o){
+ const A=analyze(d),st=S.set,P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.author='Subclinical Mastitis Evaluation';P.title='Subclinical Mastitis '+d;
+ const FT='Tahoma',TT='Calibri',dateTH=thd(d),dateS=(()=>{const x=d;return `${+x.slice(8,10)} ${TH_S[+x.slice(5,7)-1]} ${String(+x.slice(0,4)+543).slice(2)}`})();
+ const title=(s,t,sub)=>{s.addText(t,{x:.6,y:.3,w:12.1,h:.8,fontFace:/[ก-๙]/.test(t)?FT:TT,fontSize:28,bold:true,color:'000000',align:'center'});if(sub)s.addText(sub,{x:.6,y:1.05,w:12.1,h:.4,fontFace:FT,fontSize:13,color:'595959',align:'center'})};
+ const foot=s=>s.addText(`One Stop Dairy Farm · ผลตรวจ ${dateTH}`,{x:.4,y:7.05,w:8,h:.3,fontFace:FT,fontSize:9,color:'7F7F7F'});
+ const cell=(t,opt={})=>({text:t==null?'-':String(t),options:{fontFace:FT,fontSize:opt.fs||11,align:opt.al||'center',valign:'middle',bold:!!opt.b,color:opt.c||'000000',fill:opt.f?{color:opt.f}:undefined,border:{type:'solid',pt:.5,color:'A6A6A6'}}});
+ const on=k=>o.parts.includes(k);
+ // 1 title
+ {const s=P.addSlide();s.addText('Subclinical\nMastitis',{x:1.67,y:1.0,w:10,h:2.6,fontFace:TT,fontSize:60,bold:true,align:'center',valign:'middle'});
+  s.addText([{text:o.subtitle||'',options:{breakLine:true}},{text:`One Stop Dairy Farm · ผลตรวจคุณภาพน้ำนมวันที่ ${dateTH}`}],{x:1.67,y:4.9,w:10,h:1.4,fontFace:FT,fontSize:18,color:'7F7F7F',align:'center',valign:'top'})}
+ // KPI (added)
+ if(on('kpi')){const s=P.addSlide();title(s,'สรุปผลการตรวจรอบนี้',`เทียบกับเป้าหมาย · เกณฑ์ SCC ${st.scc},000 เซลล์/มล.`);
+  const T=transition(d),fd=freshDry(d),n=A.cows.length,lo=A.cows.filter(c=>c.scc<=st.scc).length,bt=A.milkTot?A.tot/A.milkTot:null,tk=tankOf(d)[0],F40=A.cows.filter(c=>c.dim!=null&&c.dim<=st.f40),hp=pc(F40.filter(c=>c.scc>st.scc).length,F40.length);
+  const rows=[['ตัวชี้วัด','ค่ารอบนี้','เป้าหมาย','ผล'].map(t=>cell(t,{b:true,f:'D9D9D9'}))];
+  const add=(k,v,tg,ok)=>rows.push([cell(k,{al:'left'}),cell(v,{b:true}),cell(tg),cell(ok==null?'-':ok?'ผ่าน':'ไม่ผ่าน',{c:ok==null?'000000':ok?'2E7D32':'C00000',b:true})]);
+  add('โคที่ตรวจ (ตัว)',n,'-',null);add(`โค SCC ≤${st.scc},000`,pct(pc(lo,n)),'≥ 85%',pc(lo,n)>=85);add('SCC ถังรวม (แลบ, ×1000)',tk?f0(tk[7]):'-','< 200',tk?tk[7]<200:null);add('SCC ถังรวมคำนวณจากรายตัว (×1000)',f0(bt),'< 200',bt!=null?bt<200:null);
+  add('New infection rate',T?pct(T.nir):'-','< 5%',T?T.nir<5:null);add('Cure rate',T?pct(T.cure):'-','-',null);add(`โค ≤${st.f40} DIM ที่ SCC >${st.scc}`,pct(hp),'≤ 10%',hp!=null?hp<=10:null);
+  add('Dry period new infection',pct(fd.ni),'< 10%',fd.ni!=null?fd.ni<10:null);add(`SCC >${st.scc} ติดกัน ≥${st.chrN} เดือน (ตัว)`,A.cows.filter(c=>c.chr).length,'-',null);add(`SCC ≥${f0(st.out)} (ตัว)`,A.cows.filter(c=>c.out).length,'-',null);add(`เสี่ยง Acidosis F:P <${st.fprL} (ตัว)`,`${A.cows.filter(c=>c.fl.acid).length} (${pct(pc(A.cows.filter(c=>c.fl.acid).length,n))})`,'-',null);
+  s.addTable(rows,{x:2.2,y:1.7,w:8.9,colW:[4.3,1.8,1.4,1.4],rowH:.42});foot(s)}
+ if(on('trend')){const s=P.addSlide();title(s,'แนวโน้มรายเดือน','% โค SCC ≤200,000 · New infection rate · Cure rate · SCC เฉลี่ย (แกนขวา)');
+  const tr=trend(),mxr=Math.max(400,...tr.map(t=>t.mean||0)),st2=S.set.scc;
+  const img=await chartPng(el=>lines(el,[{v:tr.map(t=>t.low),c:'#3c8a2a'},{v:tr.map(t=>t.nir),c:'#e8443a'},{v:tr.map(t=>t.cure),c:'#5b8bc9'},{v:tr.map(t=>t.mean),c:'#7f7f7f',right:true,dash:true}],tr.map(t=>mon(t.d)),{rmax:Math.ceil(mxr/100)*100,target:85}),1100,460);
+  s.addImage({data:img.replace(/^data:/,''),x:.9,y:1.6,w:11.5,h:4.8});
+  s.addText([{text:'■ ',options:{color:'3C8A2A'}},{text:`% SCC ≤${st2}   `},{text:'■ ',options:{color:'E8443A'}},{text:'New infection rate   '},{text:'■ ',options:{color:'5B8BC9'}},{text:'Cure rate   '},{text:'■ ',options:{color:'7F7F7F'}},{text:'SCC เฉลี่ย (แกนขวา)   '},{text:'--- ',options:{color:'5AA33A'}},{text:'เป้า 85%'}],{x:.9,y:6.45,w:11.5,h:.4,fontFace:FT,fontSize:11,align:'center'});foot(s)}
+ // template: SCC - DIM
+ if(on('dimscc')){const s=P.addSlide();title(s,'Somatic cell count - Days in milk');const wd=A.cows.filter(c=>c.dim!=null);const ym=Math.ceil(Math.max(1000,...wd.map(c=>c.scc))/1000)*1000;
+  const img=await chartPng(el=>scatter(el,wd.map(c=>({x:c.dim,y:c.scc,c:'#3e6fb0',tip:''})),{xMax:Math.max(450,Math.ceil(Math.max(...wd.map(c=>c.dim))/100)*100),yMin:0,yMax:ym,yt:Array.from({length:8},(_,i)=>Math.round(ym/7*i/100)*100),xl:'Days in milk',yl:'SCC(cellsx1000)',lines:[{y:st.scc,c:'#ed7d31',t:'Target '+st.scc}]}),1200,560);
+  s.addImage({data:img.replace(/^data:/,''),x:.5,y:1.3,w:12.3,h:5.75});foot(s)}
+ // template: parity & stage tables
+ if(on('tables')){const s=P.addSlide();const T=r1Tables(A);
+  const tb=(ttl,head,G,y)=>{const rows=[[cell('',{f:'D9D9D9'}),cell('',{f:'D9D9D9'}),cell('',{f:'D9D9D9'}),{text:ttl,options:{colspan:6,bold:true,fontFace:FT,fontSize:12,align:'center',fill:{color:'D9D9D9'},border:{type:'solid',pt:.5,color:'A6A6A6'}}}],[head,'N','mean SCC','<200000','%','200000-500000','%','>500000','%'].map(t=>cell(t,{b:true,f:'D9D9D9'}))];
+   let tN=0,t1=0,t2=0,t3=0;G.forEach(g=>{const r=g.row;tN+=r[1];t1+=r[4];t2+=r[6];t3+=r[8];rows.push([r[0],r[1],r[2],r[4],Math.round(parseFloat(r[5])||0),r[6],Math.round(parseFloat(r[7])||0),r[8],Math.round(parseFloat(r[9])||0)].map(x=>cell(x)))});
+   rows.push(['',tN,'',t1,'',t2,'',t3,''].map(x=>cell(x,{b:true})));s.addTable(rows,{x:.6,y,w:12.1,colW:[1.5,1.1,1.4,1.4,1.1,1.8,1.1,1.6,1.1],rowH:.36})};
+  tb('Percent within each parity','Parity',T.parG.map(g=>({row:[g.row[0].replace('ท้อง ',''),...g.row.slice(1)]})),.45);
+  tb('Percent within stage of lactation','DIM',T.dimG.map(g=>({row:[g.row[0].replace(' DIM',''),...g.row.slice(1)]})),4.05);foot(s)}
+ // added: last&previous + fresh&dry
+ if(on('lp')){const s=P.addSlide();title(s,'Last & Previous · Fresh & Dry','การเปลี่ยนแปลง SCC รายตัว (เกณฑ์ '+st.scc+',000)');
+  const mx=(m,rowT,colT,x)=>{const n=m.hh+m.hl+m.lh+m.ll||1,C=(v,f,c)=>cell(v,{f,c:c||'000000',b:true,fs:14});
+   const rows=[[{text:rowT,options:{rowspan:2,fontFace:FT,fontSize:12,bold:true,align:'center',valign:'middle',border:{type:'solid',pt:.5,color:'404040'}}},cell(`SCC > ${st.scc}`,{b:true}),C(`${m.hl} (${pct(m.hl/n*100)})`,'F2D21B'),C(`${m.hh} (${pct(m.hh/n*100)})`,'5B8BC9','FFFFFF')],
+    [cell(`SCC ≤ ${st.scc}`,{b:true}),C(`${m.ll} (${pct(m.ll/n*100)})`,'93C955'),C(`${m.lh} (${pct(m.lh/n*100)})`,'E8443A','FFFFFF')],
+    [cell(''),cell(''),cell(`SCC ≤ ${st.scc}`,{b:true}),cell(`SCC > ${st.scc}`,{b:true})],[cell(''),cell(''),{text:colT,options:{colspan:2,fontFace:FT,fontSize:12,bold:true,align:'center',border:{type:'solid',pt:.5,color:'A6A6A6'}}}]];
+   s.addTable(rows,{x,y:1.75,w:5.9,colW:[1.3,1.3,1.65,1.65],rowH:[.62,.62,.4,.4]})};
+  const t=transition(d),fd=freshDry(d);
+  if(t){s.addText('Last & Previous',{x:.5,y:1.3,w:5.9,h:.4,fontFace:TT,fontSize:16,bold:true});mx(t,thd(t.p),thd(d),.5);s.addText([{text:`New Infection Rate  ${pct(t.nir)}`,options:{breakLine:true,bold:true,color:t.nir>=5?'C00000':'2E7D32'}},{text:`Cure Rate  ${pct(t.cure)}`,options:{breakLine:true,bold:true}},{text:`โคที่มีผลทั้ง 2 เดือน ${t.hh+t.hl+t.lh+t.ll} ตัว · เป้าหมาย NIR < 5%`,options:{fontSize:11,color:'595959'}}],{x:.5,y:4.05,w:5.9,h:1.2,fontFace:FT,fontSize:14})}
+  s.addText('Fresh & Dry',{x:6.9,y:1.3,w:5.9,h:.4,fontFace:TT,fontSize:16,bold:true});mx(fd,'Dry Off',`Fresh (DIM ≤${st.freshD}) ${thd(d)}`,6.9);
+  s.addText([{text:`Dry period cure rate  ${pct(fd.cure)}`,options:{breakLine:true,bold:true}},{text:`Dry period new infection  ${pct(fd.ni)}`,options:{breakLine:true,bold:true,color:fd.ni>=10?'C00000':'2E7D32'}},{text:`โค Fresh ที่มีผลก่อนพักท้อง ${fd.n} ตัว`,options:{fontSize:11,color:'595959'}}],{x:6.9,y:4.05,w:5.9,h:1.2,fontFace:FT,fontSize:14});
+  const hh=fd.list.filter(x=>x.k==='hh');if(hh.length)s.addText(`สูงทั้งก่อนพักท้องและตอน Fresh: ${hh.map(x=>`${x.id} (${f0(x.dry)}→${f0(x.fresh)})`).join(', ')}`,{x:6.9,y:5.3,w:5.9,h:.8,fontFace:FT,fontSize:11,color:'1F4E79'});foot(s)}
+ // added: proportion / first 40 / share
+ if(on('prop')){const s=P.addSlide();title(s,'SCC Proportion · First 40 DIM · Bulk tank share');
+  const H=['กลุ่ม','ตัว','% ฝูง','นมเฉลี่ย','% นมถังรวม','SCC เฉลี่ย','% SCC ถังรวม'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:10}));
+  const lo=A.cows.filter(c=>c.scc<=st.scc),hi=A.cows.filter(c=>c.scc>st.scc);
+  s.addText('SCC Proportion',{x:.5,y:1.15,w:6,h:.35,fontFace:TT,fontSize:14,bold:true});
+  s.addTable([H,grpRow('SCC ≤ '+st.scc,lo,A).map((x,i)=>cell(x,{fs:10,al:i?'center':'left'})),grpRow('SCC > '+st.scc,hi,A).map((x,i)=>cell(x,{fs:10,al:i?'center':'left'}))],{x:.5,y:1.5,w:6.1,colW:[1.3,.6,.75,.8,.95,.8,.9],rowH:.34});
+  const F40=A.cows.filter(c=>c.dim!=null&&c.dim<=st.f40),rows=[H];for(const [l,g] of [['ท้อง 1',F40.filter(c=>c.lact===1)],['ท้อง 2+',F40.filter(c=>c.lact>=2)],['ทุกท้อง',F40]]){const sub={cows:g,milkTot:sum(g.filter(c=>c.milk).map(c=>c.milk)),tot:sum(g.filter(c=>c.milk).map(c=>c.scc*c.milk))};[['≤',g.filter(c=>c.scc<=st.scc)],['>',g.filter(c=>c.scc>st.scc)]].forEach(([op,gg])=>{const r=grpRow(`${l} ${op}${st.scc}`,gg,sub);rows.push(r.map((x,i)=>cell(x,{fs:10,al:i?'center':'left'})))})}
+  s.addText(`SCC in First ${st.f40} DIM`,{x:6.85,y:1.15,w:6,h:.35,fontFace:TT,fontSize:14,bold:true});s.addTable(rows,{x:6.85,y:1.5,w:6,colW:[1.3,.55,.75,.8,.95,.75,.9],rowH:.3});
+  const W=A.cows.filter(c=>c.milk),big=W.filter(c=>c.share>=st.share).sort((a,b)=>b.share-a.share),bigS=A.tot?sum(big.map(c=>c.scc*c.milk))/A.tot*100:0;
+  s.addText(`% Share of bulk tank SCC ≥ ${st.share}%: ${big.length} ตัว (${pct(pc(big.length,W.length))} ของฝูง, ${pct(A.milkTot?sum(big.map(c=>c.milk))/A.milkTot*100:0)} ของนม) คิดเป็น ${pct(bigS)} ของ SCC ถังรวม`,{x:.5,y:3.0,w:6.1,h:.7,fontFace:FT,fontSize:12,bold:true,color:'C00000'});
+  const sr=[['เบอร์โค','SCC','นม','% share'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:9}))];big.slice(0,24).forEach(c=>sr.push([c.id,f0(c.scc),f1(c.milk),c.share.toFixed(1)+'%'].map(x=>cell(x,{fs:9}))));
+  const half=Math.ceil((sr.length-1)/2);s.addTable([sr[0],...sr.slice(1,half+1)],{x:.5,y:3.75,w:2.95,colW:[.75,.75,.6,.85],rowH:.24});if(sr.length-1>half)s.addTable([sr[0],...sr.slice(half+1)],{x:3.65,y:3.75,w:2.95,colW:[.75,.75,.6,.85],rowH:.24});
+  const pl=pc(lo.length,A.cows.length);s.addText([{text:`Target: SCC ≤ ${st.scc} ควร ≥ 85% (ปัจจุบัน ${pct(pl)})`,options:{bold:true,color:pl>=85?'2E7D32':'C00000',breakLine:true}},{text:`SCC ถังรวมคำนวณ ${f0(A.milkTot?A.tot/A.milkTot:null)} ×1000 จาก ${W.length} ตัวที่มีข้อมูลนม`,options:{fontSize:11,color:'595959'}}],{x:6.85,y:4.75,w:6,h:.9,fontFace:FT,fontSize:13});foot(s)}
+ // added: acidosis
+ if(on('acid')){const s=P.addSlide();title(s,'Acidosis & องค์ประกอบน้ำนม แยกตามระยะการให้นม');const T=r1Tables(A);
+  const rows=[['ระยะการให้นม','โค','นม','F:P','Fat %','Prot %','MUN','SCC'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:10}))];
+  T.stage.forEach(r=>{const tot=r.cls==='tot',sub=String(r[0]).startsWith('  ');rows.push(r.map((x,i)=>cell(String(x).trim(),{fs:sub?9:10,b:tot||(!sub&&i===0),al:i?'center':'left',c:sub?'595959':'000000',f:tot?'F2F2F2':undefined})))});
+  s.addTable(rows,{x:.4,y:1.2,w:7.4,colW:[2.2,.6,.65,.8,.8,.8,.75,.8],rowH:.235});
+  const img=await chartPng(el=>scatter(el,A.cows.filter(c=>c.dim!=null&&c.fpr!=null).map(c=>({x:c.dim,y:c.fpr,c:c.fl.acid?'#e8443a':c.fl.ket?'#c58a00':'#3e6fb0',tip:''})),{xMax:450,yMin:0,yMax:3,yt:[0,.5,1,1.5,2,2.5,3],xl:'Days in milk',yl:'F:P ratio',lines:[{y:st.fprL,c:'#d7261e',t:String(st.fprL)},{y:st.fprH,c:'#c58a00',t:String(st.fprH)}]}),620,420);
+  s.addImage({data:img.replace(/^data:/,''),x:8.0,y:1.2,w:5.0,h:3.4});
+  s.addTable(T.risk.map(r=>r.map((x,i)=>cell(x,{fs:10,al:i?'center':'left'}))),{x:8.0,y:4.75,w:5.0,colW:[2.9,1,1.1],rowH:.28});foot(s)}
+ // template: SCC > threshold lists
+ if(on('list800')){const thr=o.hiScc||800,hi=A.cows.filter(c=>c.scc>thr).sort((a,b)=>b.scc-a.scc);
+  const grpList=[['Pregnant',hi.filter(isPreg)],['Non-Pregnant',hi.filter(c=>!isPreg(c))],['Lactation no. 1',hi.filter(c=>c.lact===1)],['Lactation no. 2',hi.filter(c=>c.lact===2)],['Lactation no. 3',hi.filter(c=>c.lact===3)],['Lactation no. 4+',hi.filter(c=>c.lact>=4)]];
+  const head=['cow ID','lactation','DIM','repro status','milk yield','F:P ratio','Fat','Prot','MUN','Cells(x1000)','yeild gr.'];
+  const dimF=v=>v==null?undefined:v<=100?'D8E4BC':v<=200?'C4D79B':'95B3D7',sccF=v=>v>800?'FF0000':v>600?'FF93C9':v>400?'FFBD5D':v>=200?'FFFF79':undefined;
+  for(const [lbl,g] of grpList){const per=24,pages=Math.max(1,Math.ceil(g.length/per));for(let p=0;p<pages;p++){const s=P.addSlide(),part=g.slice(p*per,(p+1)*per);
+   s.addText([{text:`SCC > ${thr*1000}`,options:{breakLine:true}},{text:' ',options:{breakLine:true}},{text:lbl}],{x:.36,y:.2,w:2.3,h:1.1,fontFace:TT,fontSize:16,bold:true,valign:'top'});
+   s.addText(`${g.length} cows${pages>1?` (${p+1}/${pages})`:''}`,{x:.36,y:1.5,w:2.3,h:.4,fontFace:TT,fontSize:16});
+   if(!part.length){s.addText('ไม่มีโคในกลุ่มนี้',{x:2.8,y:1.5,w:8,h:.5,fontFace:FT,fontSize:14,color:'7F7F7F'});foot(s);continue}
+   s.addText(dateS,{x:2.75,y:.25,w:1.4,h:.25,fontFace:FT,fontSize:9,bold:true,fill:{color:'FFFF00'},align:'center'});
+   const rows=[head.map(t=>cell(t,{b:true,f:'DDEBF7',fs:9}))];
+   part.forEach(c=>{const yg=c.milk==null?'-':c.milk<st.milk?'low':'high';rows.push([cell(c.id,{fs:9}),cell(dash(c.lact),{fs:9}),cell(dash(c.dim),{fs:9,f:dimF(c.dim)}),cell(c.status||'-',{fs:9,al:'left'}),cell(f2(c.milk),{fs:9}),cell(f2(c.fpr),{fs:9,f:c.fpr==null?undefined:c.fpr<st.fprL?'FFC7CE':c.fpr>st.fprH?'FFFF99':'E2EFDA'}),cell(f2(c.fat),{fs:9,f:c.fl.lf?'FFC7CE':undefined}),cell(f2(c.prot),{fs:9,f:c.fl.lp?'FFC7CE':undefined}),cell(f1(c.mun),{fs:9,f:c.fl.mun?'FFC7CE':undefined}),cell(f0(c.scc),{fs:9,f:sccF(c.scc),b:true}),cell(yg,{fs:9,f:yg==='low'?'FFC7CE':yg==='high'?'E2EFDA':undefined})])});
+   s.addTable(rows,{x:2.75,y:.55,w:10.2,colW:[.85,.8,.7,1.35,.95,.9,.8,.8,.8,1.15,1.1],rowH:.255});foot(s)}}}
+ // template: getting rid guideline (+ group counts, added)
+ if(on('guide')){const s=P.addSlide();title(s,'Getting rid of Subclinical Mastitis');
+  s.addText([{text:'Criteria for individual milk collection for bacterial culture and ABOs sensitivity test',options:{bold:true,breakLine:true}},{text:'1  SCC > 400 for 3 consecutive months',options:{breakLine:true}},{text:'2  Milk production > 15 kg/d',options:{breakLine:true}},{text:'3  DIM <100, <200'}],{x:.6,y:1.15,w:6.4,h:1.4,fontFace:TT,fontSize:13,valign:'top'});
+  const cand=A.cows.filter(c=>run400(c.id,d)>=3);const cntG=k=>cand.filter(c=>guideGroup(c)===k).length;
+  const rows=[['Group','SCC','Milk/day','DIM','Repro sta.','SHOULD','โครอบนี้*'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:11}))];GUIDE.forEach(g=>rows.push([cell(g[0]),cell('> 400'),cell(g[1]),cell(g[2]),cell(g[3]),cell(g[4],{al:'left'}),cell(cntG(g[0]),{b:true})]));
+  s.addTable(rows,{x:.6,y:2.6,w:7.6,colW:[.75,.8,.95,.75,1,2.45,.9],rowH:.34});
+  s.addText([{text:'Remark: Grouping cows for evaluation of milk sample is needed to minimize cost and loss.',options:{breakLine:true}},{text:' ',options:{breakLine:true}},{text:'ABOs treatment or NOT depending on',options:{bold:true,breakLine:true}},{text:'1  Cow\'s SCC, Milk production, and DIM',options:{breakLine:true}},{text:'2  Mastitis Pathogen',options:{breakLine:true}},{text:'3  Result of ABOs sensitivity test',options:{breakLine:true}},{text:' ',options:{breakLine:true}},{text:'IF Tx needed: Group 2, 1, 4, 6, 8 should receive Tx respectively',options:{bold:true,breakLine:true}},{text:' ',options:{breakLine:true}},{text:'Remark: Please check SCC and BTCC after Tx in the next month, and every month if it\'s possible.'}],{x:8.5,y:1.15,w:4.4,h:5.6,fontFace:TT,fontSize:12,valign:'top'});
+  s.addText(`* จำนวนโคในรอบ ${dateTH} ที่ SCC >400 ติดกัน ≥3 ครั้งตรวจ จัดกลุ่มตาม นม (Weekly Average Yield), DIM ณ วันตรวจ และสถานะ (Pregnant/Dry = preg, อื่น ๆ = open) · ไม่มีข้อมูลนมหรือ DIM ${cand.filter(c=>guideGroup(c)==null).length} ตัว`,{x:.6,y:5.85,w:7.6,h:.8,fontFace:FT,fontSize:10,color:'595959',valign:'top'});foot(s)}
+ if(on('guideList')){const cand=A.cows.filter(c=>run400(c.id,d)>=3).map(c=>({c,g:guideGroup(c),run:run400(c.id,d)})).sort((a,b)=>(a.g??9)-(b.g??9)||b.c.scc-a.c.scc);
+  const per=20,pages=Math.max(1,Math.ceil(cand.length/per));for(let p=0;p<pages;p++){const s=P.addSlide();title(s,'โคที่เข้าเกณฑ์ตรวจเพาะเชื้อ (SCC > 400 ติดกัน ≥3 เดือน)',`${cand.length} ตัว · จัดกลุ่มตาม Getting rid of Subclinical Mastitis${pages>1?` · หน้า ${p+1}/${pages}`:''}`);
+   const rows=[['Group','เบอร์โค','ท้อง','DIM','สถานะ','นม (กก.)','SCC (×1000) ล่าสุด','ติดกัน (ครั้ง)','SHOULD','จัดการล่าสุด'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:10}))];
+   cand.slice(p*per,(p+1)*per).forEach(({c,g,run})=>{const m=lastMgmt(c.id,d);rows.push([cell(g??'-',{b:true,fs:10}),cell(c.id,{b:true,fs:10}),cell(dash(c.lact),{fs:10}),cell(dash(c.dim),{fs:10}),cell(c.status||'-',{fs:10}),cell(f1(c.milk),{fs:10}),cell(series(c.id,d).slice(-3).map(v=>v==null?'-':f0(v)).join(' / '),{fs:10}),cell(run,{fs:10}),cell(g?GUIDE[g-1][4]:'ไม่มีข้อมูลนม/DIM',{fs:10,al:'left'}),cell(m?`${mon(m.d)} ${m.text||m.extra}`:'-',{fs:9,al:'left'})])});
+   if(!cand.length)rows.push([cell('ไม่มีโคเข้าเกณฑ์',{fs:11}),...Array(9).fill(cell(''))]);
+   s.addTable(rows,{x:.4,y:1.6,w:12.5,colW:[.7,.85,.6,.65,1.1,.9,2.0,.95,2.75,2.0],rowH:.24});foot(s)}}
+ // added: management group
+ if(on('mgmt')){const picks=A.cows.filter(c=>c.pick).sort((a,b)=>b.scc-a.scc),per=15,pages=Math.max(1,Math.ceil(picks.length/per)),last=dates.filter(x=>x<=d).slice(-4);
+  for(let p=0;p<pages;p++){const s=P.addSlide();title(s,'กลุ่มจัดการ Subclinical mastitis',`SCC >${st.scc} ติดกัน ≥${st.chrN} เดือน หรือ SCC ≥${f0(st.out)} · ${picks.length} ตัว${pages>1?` · หน้า ${p+1}/${pages}`:''}`);
+   const rows=[['เบอร์โค','เหตุผล','ท้อง','DIM','สถานะ','นม',...last.map(mon),'จัดการล่าสุด','การจัดการรอบนี้'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:10}))];
+   picks.slice(p*per,(p+1)*per).forEach(c=>{const m=lastMgmt(c.id,d),nt=S.notes[nkey(d,c.id)];rows.push([cell(c.id,{b:true,fs:10}),cell([c.chr?`ติดกัน ${c.run}`:'',c.out?'สูงผิดปกติ':''].filter(Boolean).join(', '),{fs:8,al:'left'}),cell(dash(c.lact),{fs:10}),cell(dash(c.dim),{fs:10}),cell(c.status||'-',{fs:10}),cell(f1(c.milk),{fs:10}),...last.map(x=>{const v=tmap(x).get(c.id)?.scc;return cell(v==null?'-':f0(v),{fs:10,c:v>st.scc?'C00000':'000000',b:v>st.scc})}),cell(m?mon(m.d):'ยังไม่เคย',{fs:9}),cell(nt&&(nt.text||nt.extra)?[nt.text,nt.extra].filter(Boolean).join(' · '):'',{fs:9,al:'left'})])});
+   s.addTable(rows,{x:.4,y:1.55,w:12.5,colW:[.8,1.75,.5,.55,1.05,.6,...last.map(()=>.8),1.05,2.8],rowH:.3});foot(s)}}
+ // added: bulk tank
+ if(on('tank')){const s=P.addSlide();const tk=tankOf(d),C=calcTank(A.cows);title(s,'ถังรวม (Bulk tank)',`ผลตรวจวันที่ ${dateTH}`);
+  const rows=[['ตัวอย่าง',...TK.map(k=>k[1])].map(t=>cell(t,{b:true,f:'D9D9D9',fs:11}))];
+  tk.forEach(r=>rows.push([cell(r[0],{b:true,al:'left'}),...TK.map(k=>{const v=r[k[2]],ok=tkOk(k,v);return cell(v==null?'-':k[0]==='scc'?f0(v):f2(v),{b:ok===false,c:ok===false?'C00000':'000000'})})]));
+  if(!tk.length)rows.push([cell('ไม่มีผลถังรวมรอบนี้',{al:'left'}),...TK.map(()=>cell(''))]);
+  rows.push([cell('ค่ามาตรฐานน้ำนมดิบ',{al:'left'}),...TK.map(k=>cell(k[3]==null?'-':k[4]+k[3],{c:'595959'}))]);
+  rows.push([cell(`คำนวณจากโครายตัว (${C.n} ตัว)`,{al:'left'}),...TK.map(k=>cell(C[k[0]]==null?'-':k[0]==='scc'?f0(C[k[0]]):f2(C[k[0]])))]);
+  s.addTable(rows,{x:.6,y:1.6,w:12.1,colW:[3.4,...TK.map(()=>8.7/TK.length)],rowH:.38});
+  const sc=g=>{const W=g.filter(c=>c.milk),m=sum(W.map(c=>c.milk));return m?sum(W.map(c=>c.scc*c.milk))/m:null};const all=A.cows,base=sum(all.filter(c=>c.milk).map(c=>c.milk));
+  const sims=[['ทุกตัวที่ตรวจ',all],[`แยกโค share ≥${st.share}%`,all.filter(c=>!(c.share>=st.share))],['แยกโคกลุ่มจัดการ',all.filter(c=>!c.pick)],[`แยกโค SCC ≥${f0(st.out)}`,all.filter(c=>c.scc<st.out)]];
+  const sr=[['หากแยกนมโคกลุ่มเสี่ยงออก (ประมาณ)','โคส่งนม','นมเข้าถัง (กก.)','นมที่แยก (กก.)','SCC ถังรวมคำนวณ'].map(t=>cell(t,{b:true,f:'D9D9D9',fs:11}))];
+  sims.forEach(([l,g])=>{const m=sum(g.filter(c=>c.milk).map(c=>c.milk));sr.push([cell(l,{al:'left'}),cell(g.filter(c=>c.milk).length),cell(f1(m)),cell(f1(base-m)),cell(f0(sc(g)),{b:true})])});
+  s.addTable(sr,{x:.6,y:4.0,w:12.1,colW:[4.1,1.6,2.1,2.1,2.2],rowH:.36});foot(s)}
+ return P;
+}
+async function doPpt(){
+ const m=$('#rp-msg');m.textContent='กำลังสร้าง PowerPoint…';
+ try{await need('pptx');const parts=$$('#rp-parts input:checked').map(i=>i.value);
+  const P=await buildPpt(S.round,{subtitle:$('#rp-sub').value.trim(),hiScc:+$('#rp-hi').value||800,parts});
+  await need('jszip');const raw=await P.write({outputType:'arraybuffer'});const blob=await (await JSZip.loadAsync(raw)).generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});await saveFile(`Subclinical_Mastitis_${S.round}.pptx`,blob,m)}
+ catch(e){m.textContent='สร้างไม่สำเร็จ: '+(e.message||e)}
+}
+async function doXlsx(kind){
+ const m=$('#rx-msg');m.textContent='กำลังสร้างไฟล์…';
+ try{await need('jszip');const b=kind==='report'?buildReportBook(S.round):buildMgmtBook(S.round);const data=await b.build();
+  const be=String(+S.round.slice(0,4)+543).slice(2),dd=S.round.slice(8,10)+S.round.slice(5,7)+be;
+  await saveFile(kind==='report'?`${S.round.replace(/-/g,'')}_Report_milk_quality_onestopdairyfarm.xlsx`:`Subclinical_mastitis_management_${dd}.xlsx`,data,m)}
+ catch(e){m.textContent='สร้างไม่สำเร็จ: '+(e.message||e)}
+}
+const RP_PARTS=[['kpi','สรุปผลการตรวจเทียบเป้าหมาย','เพิ่ม'],['trend','แนวโน้มรายเดือน','เพิ่ม'],['dimscc','Somatic cell count - Days in milk','ตามแบบ'],['tables','Percent within each parity / stage of lactation','ตามแบบ'],['lp','Last & Previous · Fresh & Dry','เพิ่ม'],['prop','SCC Proportion · First 40 DIM · % share','เพิ่ม'],['acid','Acidosis แยกตามระยะการให้นม','เพิ่ม'],['list800','SCC > เกณฑ์: Pregnant / Non-Pregnant / Lactation 1–4','ตามแบบ'],['guide','Getting rid of Subclinical Mastitis + จำนวนโคแต่ละกลุ่ม','ตามแบบ'],['guideList','รายชื่อโคเข้าเกณฑ์เพาะเชื้อ จัดกลุ่ม 1–8','เพิ่ม'],['mgmt','กลุ่มจัดการ Subclinical mastitis','เพิ่ม'],['tank','ถังรวม','เพิ่ม']];
+function renderReportTab(){
+ $('#rp-round').textContent=thd(S.round);
+ if(!$('#rp-parts').children.length)$('#rp-parts').innerHTML=RP_PARTS.map(([k,l,t])=>`<label><input type="checkbox" value="${k}" checked>${esc(l)} <span class="chip ${t==='ตามแบบ'?'b':'g'}">${t}</span></label>`).join('');
+}
+
+/* ---------- PWA: local database (IndexedDB) ---------- */
+const LDB=(()=>{let dbp=null;
+ const open=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('scc-evaluation',1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('docs',{keyPath:'path'});s.createIndex('col','col')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ async function run(mode,fn){const db=await open();return new Promise((ok,no)=>{const t=db.transaction('docs',mode);let out;fn(t.objectStore('docs')).then(v=>out=v,no);t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||new Error('ยกเลิกการบันทึก'))})}
+ const doc=path=>{const i=path.lastIndexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
+  set:data=>run('readwrite',s=>req(s.put({path,col,id,data:JSON.parse(JSON.stringify(data)),at:Date.now()}))),
+  get:async()=>{const v=await run('readonly',s=>req(s.get(path)));return{exists:!!v,id,data:()=>v?v.data:undefined}},
+  delete:()=>run('readwrite',s=>req(s.delete(path)))}};
+ const collection=col=>({get:async()=>{const vs=await run('readonly',s=>req(s.index('col').getAll(col)));return{docs:vs.map(v=>({id:v.id,data:()=>v.data})),size:vs.length}}});
+ return{doc,collection};
+})();
+const MIME={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',json:'application/json'};
+const DL={save:async({filename,data})=>{const ext=filename.split('.').pop().toLowerCase();const blob=data instanceof Blob?(data.type?data:new Blob([data],{type:MIME[ext]||''})):new Blob([data],{type:MIME[ext]||'application/octet-stream'});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:'saved'}}};
+
+/* ---------- PWA: forced monthly backup (every 15th) ---------- */
+const BK_DAY=15,BK_KEEP=12;
+const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const dueOf=(now=new Date())=>ymd(now.getDate()>=BK_DAY?new Date(now.getFullYear(),now.getMonth(),BK_DAY):new Date(now.getFullYear(),now.getMonth()-1,BK_DAY));
+const nextDue=(now=new Date())=>ymd(now.getDate()>=BK_DAY?new Date(now.getFullYear(),now.getMonth()+1,BK_DAY):new Date(now.getFullYear(),now.getMonth(),BK_DAY));
+let BK={lastFile:null,lastSnap:null};
+function backupData(){return{app:'scc-subclinical-evaluation',version:1,exportedAt:new Date().toISOString(),counts:{tests:dates.length,farms:Object.keys(S.farms).length,notes:Object.keys(S.notes).length},tests:dates.map(d=>S.tests[d]),farms:S.farms,notes:S.notes,settings:S.set}}
+async function userDataCount(){const [a,b,c]=await Promise.all(['tests','farms','notes'].map(k=>LDB.collection(k).get()));return a.size+b.size+c.size}
+async function saveMeta(){await LDB.doc('meta/backup').set(BK)}
+async function autoSnapshot(due){ // automatic copy kept inside the app (no user action needed)
+ const id='snap-'+ymd(new Date());await LDB.doc('backups/'+id).set({...backupData(),due});BK.lastSnap=due;await saveMeta();
+ const all=(await LDB.collection('backups').get()).docs.map(x=>x.id).sort();for(const old of all.slice(0,Math.max(0,all.length-BK_KEEP)))await LDB.doc('backups/'+old).delete();
+}
+async function fileBackup(reason){ // file the user keeps outside the browser
+ const name=`SCC_backup_${ymd(new Date())}.json`;await DL.save({filename:name,data:JSON.stringify(backupData())});BK.lastFile=ymd(new Date());BK.lastFileName=name;BK.lastReason=reason||'manual';await saveMeta();renderBackupCard();return name}
+async function checkBackup(){
+ const due=dueOf();if(!(await userDataCount()))return renderBackupCard();
+ if(!BK.lastSnap||BK.lastSnap<due){try{await autoSnapshot(due)}catch(e){console.error(e)}}
+ if(!BK.lastFile||BK.lastFile<due)showBackupGate(due);
+ renderBackupCard();
+}
+function showBackupGate(due){
+ if($('#bk-gate'))return;const g=document.createElement('div');g.id='bk-gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');
+ g.innerHTML=`<div class="bk-box"><h2>ถึงรอบสำรองข้อมูลประจำเดือน</h2><p>ระบบกำหนดให้สำรองฐานข้อมูลทุกวันที่ ${BK_DAY} ของเดือน รอบนี้ครบกำหนดวันที่ <b>${esc(thd(due))}</b> ${BK.lastFile?`(สำรองไฟล์ครั้งล่าสุด ${esc(thd(BK.lastFile))})`:'(ยังไม่เคยสำรองเป็นไฟล์)'}</p><p class="note">ข้อมูลทั้งหมดอยู่ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์ ถอนการติดตั้งแอป หรือเครื่องเสีย ข้อมูลจะหาย ไฟล์สำรอง .json ใช้กู้คืนได้ที่แท็บ 7 ระบบเก็บสำเนาอัตโนมัติไว้ในแอปแล้ว แต่ต้องดาวน์โหลดไฟล์เก็บไว้นอกเครื่องด้วย</p><button id="bk-go">ดาวน์โหลดไฟล์สำรองตอนนี้</button><p id="bk-gmsg" class="note"></p></div>`;
+ document.body.appendChild(g);$('#bk-go').focus();
+ $('#bk-go').addEventListener('click',async()=>{try{const n=await fileBackup('monthly');$('#bk-gmsg').textContent='ดาวน์โหลดแล้ว: '+n;setTimeout(()=>g.remove(),900)}catch(e){$('#bk-gmsg').textContent='ดาวน์โหลดไม่สำเร็จ: '+(e.message||e)}});
+}
+async function renderBackupCard(){
+ const box=$('#bk-card');if(!box)return;let snaps=[];try{snaps=(await LDB.collection('backups').get()).docs.map(x=>({id:x.id,d:x.data()})).sort((a,b)=>b.id.localeCompare(a.id))}catch(e){}
+ let pers='ไม่ทราบ',est='';try{if(navigator.storage){pers=(await navigator.storage.persisted())?'ถาวร (เบราว์เซอร์จะไม่ลบเอง)':'ชั่วคราว (เบราว์เซอร์อาจลบเมื่อพื้นที่เต็ม)';const e=await navigator.storage.estimate();est=` · ใช้พื้นที่ ${(e.usage/1048576).toFixed(1)} MB`}}catch(e){}
+ const due=dueOf(),late=!BK.lastFile||BK.lastFile<due;
+ box.innerHTML=`<div class="rates" style="max-width:640px"><div><span>สำรองเป็นไฟล์ครั้งล่าสุด</span><b style="${late?'color:var(--red)':''}">${BK.lastFile?esc(thd(BK.lastFile)):'ยังไม่เคย'}</b></div><div><span>ครบกำหนดรอบถัดไป</span><b>${esc(thd(late?due:nextDue()))}</b></div><div><span>สำเนาอัตโนมัติในแอป</span><b>${snaps.length} ชุด (เก็บล่าสุด ${BK_KEEP} ชุด)</b></div><div><span>พื้นที่จัดเก็บ</span><b>${esc(pers+est)}</b></div></div>
+ ${snaps.length?`<div class="tbl" style="margin-top:10px;max-height:260px"><table><thead><tr><th>สำเนาอัตโนมัติ</th><th class="n">ผลตรวจ (รอบ)</th><th class="n">บันทึกการจัดการ</th><th></th></tr></thead><tbody>${snaps.map(s=>`<tr><td>${esc(thd(s.id.slice(5)))}</td><td class="n">${s.d.counts?.tests??'-'}</td><td class="n">${s.d.counts?.notes??'-'}</td><td><button class="ghost" data-snap="${esc(s.id)}" data-act="dl" style="min-height:34px;padding:4px 10px">ดาวน์โหลด</button> <button class="ghost" data-snap="${esc(s.id)}" data-act="rs" style="min-height:34px;padding:4px 10px">กู้คืน</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+async function onSnapAction(e){const b=e.target.closest('button[data-snap]');if(!b)return;const v=(await LDB.doc('backups/'+b.dataset.snap).get()).data();if(!v)return;
+ if(b.dataset.act==='dl')await DL.save({filename:`SCC_backup_${b.dataset.snap.slice(5)}.json`,data:JSON.stringify(v)});
+ else{await readBackup(new File([JSON.stringify(v)],b.dataset.snap+'.json'));$('#bak-msg').scrollIntoView({block:'center'})}}
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#btn-install').classList.remove('hide')});
+
+/* ---------- routing & wiring ---------- */
+const VIEWS=['summary','cow','herd-scc','herd-acidosis','group-select','group-history','group-mgmt','tank','report','data'],SECS=['summary','cow','herd','group','tank','report','data'];
+const OLD={report1:'herd-scc',report2:'group-select',herd:'herd-scc',group:'group-select'};
+function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];const v=VIEWS.includes(h)?h:'summary',sec=v.split('-')[0];
+ SECS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==sec||!dates.length));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===sec));
+ if(v.includes('-')){$$('#v-'+sec+' [id^="p-'+sec+'-"]').forEach(e=>e.classList.toggle('hide',e.id!=='p-'+v));$$('#v-'+sec+' .subtabs a').forEach(a=>a.classList.toggle('on',a.dataset.s===v))}}
+function renderAll(){if(!dates.length)return;renderRounds();renderKpis();renderSummary();renderR1();renderR2();renderTank();renderReportTab();renderSettings();renderRoundsTable();$('#loading').classList.add('hide');route()}
+window.addEventListener('hashchange',route);
+$('#round').addEventListener('change',e=>{S.round=e.target.value;if(!S.farms[S.round]){$('#loading').classList.add('hide')}renderAll()});
+$('#r1-q').addEventListener('input',renderR1Table);$('#r1-f').addEventListener('change',renderR1Table);
+$$('input[name=r2s]').forEach(i=>i.addEventListener('change',renderR2));
+$('#mg-q').addEventListener('input',renderMgmt);$('#mg-act').addEventListener('change',renderMgmt);
+['#r2-q','#r2-only','#r2-milk','#r2-n'].forEach(s=>$(s).addEventListener(s==='#r2-q'?'input':'change',renderGrid));
+let nt;$('#r2-sel').addEventListener('change',e=>{if(e.target.dataset.k)saveNote(e.target.dataset.k)});
+$('#r2-sel').addEventListener('input',e=>{if(e.target.tagName==='INPUT'&&e.target.dataset.k){clearTimeout(nt);const k=e.target.dataset.k;nt=setTimeout(()=>saveNote(k),900)}});
+$('#in-farm').addEventListener('change',e=>e.target.files[0]&&onFile('farm',e.target.files[0]));
+$('#in-lab').addEventListener('change',e=>e.target.files[0]&&onFile('lab',e.target.files[0]));
+$('#in-date').addEventListener('change',upState);$('#btn-save').addEventListener('click',saveRound);
+$('#in-mg').addEventListener('change',e=>e.target.files.length&&onMgFiles([...e.target.files]));
+$('#in-prog').addEventListener('change',e=>e.target.files[0]&&importProg(e.target.files[0]));
+$('#btn-xlsx').addEventListener('click',exportXlsx);$('#btn-ppt').addEventListener('click',doPpt);$('#btn-xrep').addEventListener('click',()=>doXlsx('report'));$('#btn-xmg').addEventListener('click',()=>doXlsx('mgmt'));
+$('#btn-bak').addEventListener('click',()=>fileBackup('manual').then(n=>{$('#bak-msg').innerHTML='<div class="msg">ส่งไฟล์สำรองแล้ว: '+esc(n)+'</div>'}).catch(e=>{$('#bak-msg').innerHTML='<div class="msg err">สำรองไม่สำเร็จ: '+esc(e.message||e)+'</div>'}));$('#btn-bk-now').addEventListener('click',()=>fileBackup('manual'));$('#bk-card').addEventListener('click',onSnapAction);$('#btn-install').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('#btn-install').classList.add('hide')});$('#in-bak').addEventListener('change',e=>e.target.files[0]&&readBackup(e.target.files[0]));
+$('#btn-set').addEventListener('click',async()=>{for(const[k]of SETL){const v=+$('#s-'+k).value;if(!isNaN(v)&&v>0)S.set[k]=v}S.cache={};renderAll();
+ if(S.db){try{await S.db.doc('config/settings').set({...S.set});$('#set-msg').textContent='บันทึกเกณฑ์แล้ว'}catch(e){$('#set-msg').textContent='ใช้เกณฑ์ใหม่แล้ว แต่บันทึกไม่สำเร็จ'}}else $('#set-msg').textContent='ใช้เกณฑ์ใหม่ในหน้านี้แล้ว'});
+$('#btn-reset').addEventListener('click',()=>{S.set={...DEF};renderSettings();$('#btn-set').click()});
+
+/* ---------- boot ---------- */
+async function boot(){
+ try{const r=await fetch('seed.json');const j=await r.json();for(const t of j.tests)S.tests[t.date]=t;Object.assign(S.farms,j.farms);Object.assign(S.notes,j.notes||{})}catch(e){$('#loading').textContent='โหลดประวัติตั้งต้นไม่สำเร็จ'}
+ rebuild();renderAll();
+ const db=LDB;S.dl=DL;
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ S.db=db;
+ const timer=setTimeout(()=>{$('#up-msg').innerHTML='<div class="msg">ยังเชื่อมต่อที่เก็บข้อมูลไม่ได้ — แสดงเฉพาะประวัติตั้งต้น</div>'},10000);
+ try{
+  const [ts,fs,ns,cf]=await Promise.all([db.collection('tests').get(),db.collection('farms').get(),db.collection('notes').get(),db.doc('config/settings').get()]);
+  clearTimeout(timer);
+  ts.docs.forEach(x=>{const v=x.data();if(v&&v.rows)S.tests[v.date||x.id]=v});
+  fs.docs.forEach(x=>{const v=x.data();if(v&&v.rows)S.farms[x.id]=v});
+  ns.docs.forEach(x=>S.notes[x.id]=x.data());
+  if(cf.exists)Object.assign(S.set,cf.data());
+  rebuild();S.round=null;renderAll();
+  try{const m=await LDB.doc('meta/backup').get();if(m.exists)BK={...BK,...m.data()}}catch(e){}
+  await checkBackup();setInterval(checkBackup,3600e3);
+ }catch(e){clearTimeout(timer);$('#up-msg').innerHTML=`<div class="msg err">อ่านข้อมูลที่บันทึกไว้ไม่สำเร็จ (${esc(e.message||e.code)})</div>`}
+}
+boot();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(reg=>{
+ const show=()=>{if($('#upd'))return;const u=document.createElement('div');u.id='upd';u.innerHTML='มีเวอร์ชันใหม่ของแอป <button id="upd-go" style="min-height:34px;padding:4px 12px">โหลดใหม่</button>';document.body.appendChild(u);$('#upd-go').addEventListener('click',()=>{reg.waiting&&reg.waiting.postMessage('skip');setTimeout(()=>location.reload(),300)})};
+ if(reg.waiting&&navigator.serviceWorker.controller)show();
+ reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show()})});
+}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
