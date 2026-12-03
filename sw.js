@@ -1,5 +1,5 @@
-const V='scc-eval-v1';
-const CORE=['./','index.html','seed.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','vendor/jszip.min.js','vendor/pptxgen.bundle.js'];
+const V='scc-eval-v2';
+const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','vendor/jszip.min.js','vendor/pptxgen.bundle.js'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>Promise.all(EXT.map(u=>fetch(u,{mode:'cors'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{}))))))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});

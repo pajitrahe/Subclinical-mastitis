@@ -128,25 +128,31 @@ header .ghost{color:#fff;border-color:#3a424a}
  <a href="#data" data-t="data">7 · นำเข้าข้อมูล &amp; ตั้งค่า</a>
 </div></nav>
 <main>
-<div id="loading">กำลังโหลดประวัติผลตรวจ…</div>
+<div id="loading">กำลังเปิดฐานข้อมูลในเครื่อง…</div>
 
 <section id="v-summary" class="band hide"><div class="wrap stack-gap">
+ <div class="card"><div class="ctl" style="gap:10px 14px"><b>ช่วงเวลาที่สนใจ</b>
+  <label class="ctl" style="gap:6px">ตั้งแต่ <select id="rg-from" aria-label="ตั้งแต่รอบ"></select></label>
+  <label class="ctl" style="gap:6px">ถึง <select id="rg-to" aria-label="ถึงรอบ"></select></label>
+  <span class="ctl" style="gap:6px" id="rg-pre"><button class="ghost" data-n="3">3 เดือน</button><button class="ghost" data-n="6">6 เดือน</button><button class="ghost" data-n="12">12 เดือน</button><button class="ghost" data-n="0">ทั้งหมด</button></span></div>
+  <p class="note" id="rg-note" style="margin-top:6px"></p></div>
+ <div class="card"><h3>สรุปรายรอบในช่วงเวลา</h3><div class="tbl" id="rg-table" style="max-height:420px"></div></div>
  <div class="grid2">
-  <div class="card"><h3>DIM &amp; Linear Score</h3><div class="fig" id="f-ls"></div><p class="note">Linear score = log₂(SCC/100)+3 · เส้นประ = SCC 200,000 (LS 4)</p></div>
-  <div class="card"><h3>แนวโน้มรายเดือน</h3><div class="fig" id="f-trend"></div><div class="legend" id="trend-leg"></div></div>
+  <div class="card"><h3>DIM &amp; Linear Score <span class="note rlab"></span></h3><div class="fig" id="f-ls"></div><p class="note">Linear score = log₂(SCC/100)+3 · เส้นประ = SCC 200,000 (LS 4)</p></div>
+  <div class="card"><h3>แนวโน้มรายเดือน <span class="note glab"></span></h3><div class="fig" id="f-trend"></div><div class="legend" id="trend-leg"></div></div>
  </div>
  <div class="card" id="trend-note"></div>
  <div class="grid2">
-  <div class="card"><h3>Fresh &amp; Dry SCC</h3><div id="s-fresh"></div></div>
-  <div class="card"><h3>Last &amp; Previous</h3><div id="s-lp"></div></div>
+  <div class="card"><h3>Fresh &amp; Dry SCC <span class="note glab"></span></h3><div id="s-fresh"></div></div>
+  <div class="card"><h3>Last &amp; Previous <span class="note glab"></span></h3><div id="s-lp"></div></div>
  </div>
  <div class="card stack-gap">
   <details id="d-fresh"><summary><h3>รายชื่อโค Fresh เทียบ SCC ก่อนพักท้อง <span class="note" id="d-fresh-n"></span></h3></summary><div id="s-freshlist" style="margin-top:10px"></div></details>
   <details id="d-lp"><summary><h3>รายชื่อโค Last &amp; Previous <span class="note" id="d-lp-n"></span></h3></summary><div id="s-lplist" style="margin-top:10px"></div></details>
  </div>
- <div class="card"><h3>SCC Proportion</h3><div id="s-prop"></div></div>
- <div class="card"><h3>SCC in First 40 DIM</h3><div id="s-f40"></div></div>
- <div class="card"><h3>% Share of bulk tank SCC &gt; 1%</h3><div id="s-share"></div></div>
+ <div class="card"><h3>SCC Proportion <span class="note rlab"></span></h3><div id="s-prop"></div></div>
+ <div class="card"><h3>SCC in First 40 DIM <span class="note rlab"></span></h3><div id="s-f40"></div></div>
+ <div class="card"><h3>% Share of bulk tank SCC &gt; 1% <span class="note rlab"></span></h3><div id="s-share"></div></div>
 </div></section>
 
 <section id="v-herd" class="band hide"><div class="wrap stack-gap">
@@ -208,7 +214,7 @@ header .ghost{color:#fff;border-color:#3a424a}
  </div>
  <div id="p-group-mgmt" class="stack-gap">
  <div class="card"><h3>ประวัติการจัดการ</h3>
-  <p class="note">รวมบันทึกการจัดการทุกรอบ พร้อม SCC ในรอบที่จัดการและ 3 รอบถัดไป เพื่อติดตามผล · ข้อมูลรอบ 5 พ.ย. 2569 นำมาจากคอลัมน์สุดท้ายของไฟล์ การจัดการ subclinical mastitis 051126 · นำเข้าเดือนก่อน ๆ ได้ที่แท็บ 6</p>
+  <p class="note">รวมบันทึกการจัดการทุกรอบ พร้อม SCC ในรอบที่จัดการและ 3 รอบถัดไป เพื่อติดตามผล · นำเข้าบันทึกจากไฟล์ "การจัดการ subclinical mastitis" ของเดือนก่อน ๆ ได้ที่แท็บ 7</p>
   <div class="filters"><input type="text" id="mg-q" placeholder="ค้นหาเบอร์โค" aria-label="ค้นหาเบอร์โค"><select id="mg-act" aria-label="การจัดการ"></select></div>
   <p class="verdict" id="mg-sum" style="font-size:15px"></p>
   <div class="tbl"><table id="mg-t"></table></div>
@@ -261,12 +267,11 @@ header .ghost{color:#fff;border-color:#3a424a}
    <div class="ctl" style="margin-top:12px"><button id="btn-set">บันทึกเกณฑ์</button><button class="ghost" id="btn-reset">คืนค่าเริ่มต้น</button></div><div id="set-msg" class="note"></div></div>
  </div>
  <div class="grid2">
-  <div class="card"><h3>นำเข้าประวัติย้อนหลัง</h3><p class="note">ใช้ไฟล์ "Program for Annual Individual SCC monitoring" (แผ่นงาน Lab …) เพื่อเพิ่มหรือแทนที่ผลตรวจหลายเดือนพร้อมกัน</p><input type="file" id="in-prog" accept=".xlsx,.xls"><div id="prog-msg" class="note"></div></div>
  </div>
- <div class="card"><h3>นำเข้าประวัติการจัดการย้อนหลัง</h3>
+ <div class="card"><details id="d-mgimp"><summary><h3>นำเข้าประวัติการจัดการย้อนหลัง</h3></summary>
   <p class="note">เลือกไฟล์ "การจัดการ subclinical mastitis" ของเดือนก่อน ๆ ได้หลายไฟล์พร้อมกัน ระบบจะอ่านเบอร์โคจากคอลัมน์ ID และการตัดสินใจจากคอลัมน์สุดท้าย ใช้วันที่ตรวจล่าสุดที่มีผลในหัวตารางเป็นรอบที่จัดการ ตรวจสอบรายการก่อนกดยืนยัน</p>
   <input type="file" id="in-mg" accept=".xlsx,.xls" multiple style="margin-top:8px">
-  <div id="mg-prev" style="margin-top:10px"></div></div>
+  <div id="mg-prev" style="margin-top:10px"></div></details></div>
  <div class="card"><h3>สำรองและกู้คืนฐานข้อมูล (.json)</h3>
   <p class="note">ไฟล์สำรองเก็บข้อมูลทั้งหมดในระบบ: ผลตรวจคุณภาพน้ำนมทุกรอบ (รวมถังรวม), ฐานข้อมูลฟาร์มทุกรอบ, บันทึกการจัดการ และเกณฑ์การประเมิน ควรสำรองหลังนำเข้าข้อมูลทุกเดือน</p>
   <div class="ctl" style="margin-top:10px"><button id="btn-bak">Backup ฐานข้อมูล (.json)</button><label class="ghost" style="display:flex;gap:8px;align-items:center">กู้คืนจากไฟล์ <input type="file" id="in-bak" accept=".json,application/json"></label></div>
@@ -394,6 +399,7 @@ function renderRounds(){
  const ok=dates.filter(d=>S.farms[d]);const sel=$('#round');
  sel.innerHTML=dates.slice().reverse().map(d=>`<option value="${d}">${thd(d)}${S.farms[d]?'':' (ไม่มีฐานข้อมูลฟาร์ม)'}</option>`).join('');
  if(!S.round||!S.tests[S.round])S.round=ok.length?ok[ok.length-1]:dates[dates.length-1];sel.value=S.round;
+ if(!S.from||!S.tests[S.from]){const up=dates.filter(x=>x<=S.round);S.from=up[Math.max(0,up.length-12)]}if(S.from>S.round)S.from=S.round;
 }
 function renderKpis(){
  const A=analyze(S.round),T=transition(S.round),n=A.cows.length,lo=A.cows.filter(c=>c.scc<=S.set.scc).length,bt=A.milkTot?A.tot/A.milkTot:null;
@@ -409,19 +415,40 @@ function grpRow(lbl,g,A){const W=g.filter(c=>c.milk),n=A.cows.length;
 const tbl=(h,rows,cls)=>`<table class="${cls||''}"><thead><tr>${h.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.cls||''}">${r.map((x,i)=>`<td class="${i?'n':''}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 let FDK='hh',LPK='hh';
 const LPL={hh:['สูงต่อเนื่อง','b'],lh:['ติดเชื้อใหม่','r'],hl:['หาย','y'],ll:['ปกติ','g']};
-function renderLpList(t,d){const st=S.set.scc,A=analyze(d),by=new Map(A.cows.map(c=>[c.id,c]));
+function renderLpList(t,d){const st=S.set.scc,multi=t.pairs>1,cow=x=>{const A=analyze(x.d||d);if(!A._by)A._by=new Map(A.cows.map(c=>[c.id,c]));return A._by.get(x.id)||{}};
  $('#s-lplist').innerHTML=`<div class="filters" id="lp-f">${[['all','ทั้งหมด'],['hh','สูงทั้งเดือนก่อนและเดือนนี้'],['lh','ติดเชื้อใหม่'],['hl','หาย'],['ll','ปกติทั้งสองเดือน']].map(([v,l])=>`<label><input type="radio" name="lpk" value="${v}" ${v===LPK?'checked':''}>${l} ${v==='all'?'':`(${t[v]})`}</label>`).join('')}</div><div class="tbl" style="max-height:420px"><table id="lp-t"></table></div>`;
  $$('#lp-f input').forEach(i=>i.addEventListener('change',()=>{LPK=i.value;renderLpList(t,d)}));
- const L=t.list.filter(x=>LPK==='all'||x.k===LPK).sort((a,b)=>'hhlhhlll'.indexOf(a.k)-'hhlhhlll'.indexOf(b.k)||b.cur-a.cur);
+ const L=t.list.filter(x=>LPK==='all'||x.k===LPK).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||'hhlhhlll'.indexOf(a.k)-'hhlhhlll'.indexOf(b.k)||b.cur-a.cur);
  const sc=v=>`<td class="n" style="${v>st?'color:var(--red);font-weight:600':''}">${f0(v)}</td>`;
- $('#lp-t').innerHTML=`<thead><tr><th>เบอร์โค</th><th>กลุ่ม</th><th class="n">ท้อง</th><th class="n">DIM</th><th>สถานะ</th><th class="n">SCC ${esc(mon(t.p))}</th><th class="n">SCC ${esc(mon(d))}</th><th class="n">ติดกัน (ครั้ง)</th><th>ถูกคัดเลือก</th></tr></thead><tbody>${L.map(x=>{const c=by.get(x.id)||{};return `<tr><td><b>${esc(x.id)}</b></td><td><span class="chip ${LPL[x.k][1]}">${LPL[x.k][0]}</span></td><td class="n">${c.lact??'-'}</td><td class="n">${c.dim??'-'}</td><td>${esc(c.status||'-')}</td>${sc(x.prev)}${sc(x.cur)}<td class="n">${c.run??'-'}</td><td>${c.pick?'<span class="chip r">ใช่</span>':''}</td></tr>`}).join('')||'<tr><td colspan="9" class="note">ไม่มีโคในกลุ่มนี้</td></tr>'}</tbody>`}
+ $('#lp-t').innerHTML=`<thead><tr>${multi?'<th>รอบ</th>':''}<th>เบอร์โค</th><th>กลุ่ม</th><th class="n">ท้อง</th><th class="n">DIM</th><th>สถานะ</th><th class="n">${multi?'SCC รอบก่อน':'SCC '+esc(mon(t.first))}</th><th class="n">${multi?'SCC รอบนั้น':'SCC '+esc(mon(d))}</th><th class="n">ติดกัน (ครั้ง)</th><th>ถูกคัดเลือก</th></tr></thead><tbody>${L.map(x=>{const c=cow(x);return `<tr>${multi?`<td>${esc(thd(x.d))}</td>`:''}<td><b>${esc(x.id)}</b></td><td><span class="chip ${LPL[x.k][1]}">${LPL[x.k][0]}</span></td><td class="n">${c.lact??'-'}</td><td class="n">${c.dim??'-'}</td><td>${esc(c.status||'-')}</td>${sc(x.prev)}${sc(x.cur)}<td class="n">${c.run??'-'}</td><td>${c.pick?'<span class="chip r">ใช่</span>':''}</td></tr>`}).join('')||'<tr><td colspan="10" class="note">ไม่มีโคในกลุ่มนี้</td></tr>'}</tbody>`}
 const FDL={hh:['สูงทั้งสองช่วง','b'],lh:['ติดเชื้อใหม่','r'],hl:['หาย','y'],ll:['ปกติ','g']};
 function renderFdList(fd){const st=S.set.scc,L=fd.list.filter(x=>FDK==='all'||x.k===FDK).sort((a,b)=>'hhlhhlll'.indexOf(a.k)-'hhlhhlll'.indexOf(b.k)||b.fresh-a.fresh);
- $('#fd-t').innerHTML=`<thead><tr><th>เบอร์โค</th><th>กลุ่ม</th><th class="n">ท้อง</th><th>วันพักท้อง</th><th>วันคลอด</th><th class="n">DIM</th><th>ผลก่อนพักท้อง (วันที่)</th><th class="n">SCC ก่อนพักท้อง</th><th class="n">SCC ตอน Fresh</th><th>ที่มาของค่า Dry off</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td><span class="chip ${FDL[x.k][1]}">${FDL[x.k][0]}</span></td><td class="n">${x.lact??'-'}</td><td>${thd(x.dOff)}</td><td>${thd(x.calv)}</td><td class="n">${x.dim}</td><td>${thd(x.dd)}</td><td class="n" style="${x.dry>st?'color:var(--red);font-weight:600':''}">${f0(x.dry)}</td><td class="n" style="${x.fresh>st?'color:var(--red);font-weight:600':''}">${f0(x.fresh)}</td><td class="note">${x.how==='dry'?'ก่อนวันพักท้อง ≤'+S.set.dryGap+' วัน':'ก่อนคลอด ≤'+S.set.dryWin+' วัน'}</td></tr>`).join('')||'<tr><td colspan="10" class="note">ไม่มีโคในกลุ่มนี้</td></tr>'}</tbody>`}
+ $('#fd-t').innerHTML=`<thead><tr><th>รอบที่พบ</th><th>เบอร์โค</th><th>กลุ่ม</th><th class="n">ท้อง</th><th>วันพักท้อง</th><th>วันคลอด</th><th class="n">DIM</th><th>ผลก่อนพักท้อง (วันที่)</th><th class="n">SCC ก่อนพักท้อง</th><th class="n">SCC ตอน Fresh</th><th>ที่มาของค่า Dry off</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(thd(x.d))}</td><td><b>${esc(x.id)}</b></td><td><span class="chip ${FDL[x.k][1]}">${FDL[x.k][0]}</span></td><td class="n">${x.lact??'-'}</td><td>${thd(x.dOff)}</td><td>${thd(x.calv)}</td><td class="n">${x.dim}</td><td>${thd(x.dd)}</td><td class="n" style="${x.dry>st?'color:var(--red);font-weight:600':''}">${f0(x.dry)}</td><td class="n" style="${x.fresh>st?'color:var(--red);font-weight:600':''}">${f0(x.fresh)}</td><td class="note">${x.how==='dry'?'ก่อนวันพักท้อง ≤'+S.set.dryGap+' วัน':'ก่อนคลอด ≤'+S.set.dryWin+' วัน'}</td></tr>`).join('')||'<tr><td colspan="11" class="note">ไม่มีโคในกลุ่มนี้</td></tr>'}</tbody>`}
+function rangeDates(){const to=S.round;if(!to)return[];const fr=S.from&&S.from<=to?S.from:to;return dates.filter(x=>x>=fr&&x<=to)}
+function lpRange(R){const m={hh:0,hl:0,lh:0,ll:0,list:[],pairs:0,first:null};for(const d of R){const t=transition(d);if(!t)continue;m.pairs++;if(!m.first)m.first=t.p;for(const k of ['hh','hl','lh','ll'])m[k]+=t[k];t.list.forEach(x=>m.list.push({...x,d,p:t.p}))}
+ m.nir=pc(m.lh,m.lh+m.ll);m.cure=pc(m.hl,m.hl+m.hh);return m.pairs?m:null}
+function fdRange(R){const m={hh:0,hl:0,lh:0,ll:0,list:[],none:[],nDry:0,nCalv:0,rounds:0},seen=new Set();
+ for(const d of R){if(!S.farms[d])continue;m.rounds++;const f=freshDry(d);
+  for(const x of f.list){const k=x.id+'|'+x.calv;if(seen.has(k))continue;seen.add(k);m[x.k]++;m[x.how==='dry'?'nDry':'nCalv']++;m.list.push({...x,d})}
+  for(const x of f.none){const k=x.id+'|'+x.calv;if(seen.has(k))continue;seen.add(k);m.none.push({...x,d})}}
+ m.n=m.hh+m.hl+m.lh+m.ll;m.cure=pc(m.hl,m.hl+m.hh);m.ni=pc(m.lh,m.lh+m.ll);return m}
+function renderRange(){
+ const R=rangeDates(),opt=dates.slice().reverse().map(d=>`<option value="${d}">${thd(d)}</option>`).join('');
+ $('#rg-from').innerHTML=opt;$('#rg-to').innerHTML=opt;$('#rg-from').value=R[0]||S.round;$('#rg-to').value=S.round;
+ const one=R.length<=1,lab=one?`(รอบ ${thd(S.round)})`:`(${thd(R[0])} – ${thd(S.round)} · ${R.length} รอบ)`;
+ $$('.glab').forEach(e=>e.textContent=lab);$$('.rlab').forEach(e=>e.textContent=`(รอบ ${thd(S.round)})`);
+ $('#rg-note').textContent=`แนวโน้ม, ตารางรายรอบ, Last & Previous และ Fresh & Dry ใช้ข้อมูลทุกรอบในช่วงที่เลือก ส่วน DIM & Linear Score, SCC Proportion, First 40 DIM และ % Share ใช้รอบสุดท้ายของช่วง (${thd(S.round)}) ซึ่งเป็นรอบเดียวกับช่อง "รอบการตรวจ" ด้านบน`;
+ const st=S.set.scc,tr=trend().filter(t=>R.includes(t.d));
+ const rows=tr.map(t=>{const lp=transition(t.d),fd=S.farms[t.d]?freshDry(t.d):null;return{t,lp,fd}});
+ const P=lpRange(R),F=fdRange(R),N=sum(tr.map(t=>t.n)),LO=sum(tr.map(t=>t.low*t.n/100));
+ const tk=tr.map(t=>t.tank).filter(v=>v!=null);
+ $('#rg-table').innerHTML=`<table><thead><tr><th>รอบการตรวจ</th><th class="n">ตัวอย่าง</th><th class="n">% SCC ≤${st}</th><th class="n">SCC เฉลี่ย</th><th class="n">New infection</th><th class="n">Cure</th><th class="n">SCC >${st} ติดกัน ≥${S.set.chrN}</th><th class="n">Dry period new infection</th><th class="n">ถังรวม (แลบ)</th><th>ฐานข้อมูลฟาร์ม</th></tr></thead><tbody>${rows.slice().reverse().map(({t,lp,fd})=>`<tr><td>${esc(thd(t.d))}</td><td class="n">${t.n}</td><td class="n" style="${t.low<85?'color:var(--red)':''}">${pct(t.low)}</td><td class="n">${f0(t.mean)}</td><td class="n" style="${lp&&lp.nir>=5?'color:var(--red)':''}">${lp?pct(lp.nir):'-'}</td><td class="n">${lp?pct(lp.cure):'-'}</td><td class="n">${t.chr}</td><td class="n">${fd&&fd.n?pct(fd.ni):'-'}</td><td class="n">${t.tank??'-'}</td><td>${S.farms[t.d]?'✓':'—'}</td></tr>`).join('')}${R.length>1?`<tr class="tot"><td>รวมทั้งช่วง (${R.length} รอบ)</td><td class="n">${N}</td><td class="n">${pct(N?LO/N*100:null)}</td><td class="n">${f0(N?sum(tr.map(t=>t.mean*t.n))/N:null)}</td><td class="n">${P?pct(P.nir):'-'}</td><td class="n">${P?pct(P.cure):'-'}</td><td class="n">-</td><td class="n">${F.n?pct(F.ni):'-'}</td><td class="n">${tk.length?f0(avg(tk)):'-'}</td><td></td></tr>`:''}</tbody></table>${R.length>1?'<p class="note" style="padding:8px">แถวรวม: % SCC ≤ และ SCC เฉลี่ยคิดจากตัวอย่างทุกรอบรวมกัน · New infection และ Cure คิดจากคู่ผลตรวจทุกคู่ในช่วงรวมกัน · Dry period new infection คิดจากโค Fresh ทุกตัวในช่วง (นับตัวละครั้งต่อการคลอด) · ถังรวมเป็นค่าเฉลี่ยของรอบที่มีผล</p>':''}`;
+}
 function renderSummary(){
+ renderRange();const R=rangeDates();
  const d=S.round,A=analyze(d),st=S.set.scc,cows=A.cows.filter(c=>c.dim!=null);
  scatter($('#f-ls'),cows.map(c=>({x:c.dim,y:c.ls,c:c.ls>LS(st)?'var(--r)':'#3e6fb0',tip:`${c.id} · DIM ${c.dim} · SCC ${c.scc} · LS ${c.ls.toFixed(1)}`})),{xMax:450,yMin:-2,yMax:12,yt:[-2,0,2,4,6,8,10,12],xl:'Days in milk',yl:'Linear score',lines:[{y:LS(st),c:'var(--red)',t:'SCC '+st}]});
- const tr=trend(),mxr=Math.max(400,...tr.map(t=>t.mean||0));
+ const tr=trend().filter(t=>R.includes(t.d)),mxr=Math.max(400,...tr.map(t=>t.mean||0));
  const ser=[{n:`% SCC ≤${st}`,v:tr.map(t=>t.low),c:'#3c8a2a'},{n:'New infection rate',v:tr.map(t=>t.nir),c:'#e8443a'},{n:'Cure rate',v:tr.map(t=>t.cure),c:'#5b8bc9'},{n:'SCC เฉลี่ย (แกนขวา)',v:tr.map(t=>t.mean),c:'var(--mute)',right:true,dash:true}];
  lines($('#f-trend'),ser,tr.map(t=>mon(t.d)),{rmax:Math.ceil(mxr/100)*100,target:85});
  $('#trend-leg').innerHTML=ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')+'<span><i style="background:#5aa33a;height:2px"></i>เป้า 85%</span>';
@@ -433,14 +460,14 @@ function renderSummary(){
  else pat='โคที่ SCC สูงกระจายทุกช่วงวันให้นม — แนวโน้มแบบ Environmental mastitis';
  $('#trend-note').innerHTML=`<p class="verdict">Trend: ${esc(pat)}</p><p class="note">สัดส่วนโค SCC >${st}: 0–99 DIM ${pct(e.p)} (n=${e.n}) · 100–199 DIM ${pct(mi.p)} (n=${mi.n}) · ≥200 DIM ${pct(l.p)} (n=${l.n}). เป็นข้อสังเกตเบื้องต้นจากรูปแบบข้อมูล ควรยืนยันด้วยผลเพาะเชื้อ</p>`;
  // fresh & dry
- const fd=freshDry(d),fv=fd.n?(fd.ni<10&&(fd.cure??100)>=85?['Excellent DCT','ok']:fd.ni<10?['การพักท้องควบคุมการติดเชื้อใหม่ได้ดี แต่การรักษาช่วงพักท้องยังหายไม่ครบ','ok']:['พบการติดเชื้อใหม่ช่วงพักท้อง/คลอดสูง ทบทวนการทำ Dry cow therapy และสุขาภิบาลคอกคลอด','bad']):['ไม่มีโค Fresh ที่มีผลตรวจก่อนพักท้อง','ok'];
- $('#s-fresh').innerHTML=`<div class="mxwrap"><div class="scroll">${mx(fd,'Dry Off','Fresh '+thd(d))}</div><div class="rates"><div><span>โค Fresh (DIM ≤${S.set.freshD}) ที่มีผลก่อนพักท้อง</span><b>${fd.n}</b></div><div><span>Dry period cure rate</span><b>${pct(fd.cure)}</b></div><div><span>Dry period new infection</span><b>${pct(fd.ni)}</b></div></div></div><p class="verdict ${fv[1]}">${esc(fv[0])}</p><p class="note">Fresh = โคที่มี DIM ไม่เกิน ${S.set.freshD} วัน ณ วันตรวจองค์ประกอบน้ำนม · Dry off = ผลตรวจครั้งสุดท้ายก่อนวันพักท้อง (Last Dry Off Date) ไม่เกิน ${S.set.dryGap} วัน (${fd.nDry} ตัว); ถ้ายังไม่มีวันพักท้องในฐานข้อมูลฟาร์มที่นำเข้า ใช้ผลตรวจครั้งสุดท้ายภายใน ${S.set.dryWin} วันก่อนคลอดแทน (${fd.nCalv} ตัว) · ไม่มีผลก่อนพักท้อง ${fd.none.length} ตัว</p>`;
+ const fd=fdRange(R),fv=fd.n?(fd.ni<10&&(fd.cure??100)>=85?['Excellent DCT','ok']:fd.ni<10?['การพักท้องควบคุมการติดเชื้อใหม่ได้ดี แต่การรักษาช่วงพักท้องยังหายไม่ครบ','ok']:['พบการติดเชื้อใหม่ช่วงพักท้อง/คลอดสูง ทบทวนการทำ Dry cow therapy และสุขาภิบาลคอกคลอด','bad']):['ไม่มีโค Fresh ที่มีผลตรวจก่อนพักท้อง','ok'];
+ $('#s-fresh').innerHTML=`<div class="mxwrap"><div class="scroll">${mx(fd,'Dry Off',R.length>1?`Fresh ${thd(R[0])} – ${thd(d)}`:'Fresh '+thd(d))}</div><div class="rates"><div><span>โค Fresh (DIM ≤${S.set.freshD}) ที่มีผลก่อนพักท้อง</span><b>${fd.n}</b></div><div><span>Dry period cure rate</span><b>${pct(fd.cure)}</b></div><div><span>Dry period new infection</span><b>${pct(fd.ni)}</b></div></div></div><p class="verdict ${fv[1]}">${esc(fv[0])}</p><p class="note">Fresh = โคที่มี DIM ไม่เกิน ${S.set.freshD} วัน ณ วันตรวจองค์ประกอบน้ำนม · Dry off = ผลตรวจครั้งสุดท้ายก่อนวันพักท้อง (Last Dry Off Date) ไม่เกิน ${S.set.dryGap} วัน (${fd.nDry} ตัว); ถ้ายังไม่มีวันพักท้องในฐานข้อมูลฟาร์มที่นำเข้า ใช้ผลตรวจครั้งสุดท้ายภายใน ${S.set.dryWin} วันก่อนคลอดแทน (${fd.nCalv} ตัว) · ไม่มีผลก่อนพักท้อง ${fd.none.length} ตัว</p>`;
  $('#s-freshlist').innerHTML=`<div class="filters" id="fd-f">${[['all','ทั้งหมด'],['hh','สูงทั้งก่อนพักท้องและตอน Fresh'],['lh','ติดเชื้อใหม่ช่วงพักท้อง'],['hl','หายช่วงพักท้อง'],['ll','ปกติทั้งสองช่วง']].map(([v,l],i)=>`<label><input type="radio" name="fdk" value="${v}" ${v===FDK?'checked':''}>${l} ${v==='all'?'':`(${fd[v]})`}</label>`).join('')}</div>
  <div class="tbl" style="max-height:360px"><table id="fd-t"></table></div>`;
  $$('#fd-f input').forEach(i=>i.addEventListener('change',()=>{FDK=i.value;renderFdList(fd)}));renderFdList(fd);$('#d-fresh-n').textContent=`· สูงทั้งก่อนพักท้องและตอน Fresh ${fd.hh} ตัว`;
- const t=transition(d);
- $('#s-lp').innerHTML=t?`<div class="mxwrap"><div class="scroll">${mx(t,thd(t.p),thd(d))}</div><div class="rates"><div><span>New Infection Rate</span><b>${pct(t.nir)}</b></div><div><span>Cure Rate</span><b>${pct(t.cure)}</b></div><div><span>โคที่มีผลทั้ง 2 เดือน</span><b>${t.hh+t.hl+t.lh+t.ll}</b></div></div></div><p class="verdict ${t.nir>=5?'bad':'ok'}">${t.nir>=5?'New infection rate ควรน้อยกว่า 5% — ฟาร์มอาจมีปัญหาการติดเชื้อใหม่/เต้านมอักเสบเรื้อรัง':'New infection rate อยู่ในเป้าหมาย (<5%)'}</p>`:'<p class="note">ไม่มีผลเดือนก่อนหน้า</p>';
- if(t){renderLpList(t,d);$('#d-lp-n').textContent=`· สูงทั้งสองเดือน ${t.hh} ตัว · ติดเชื้อใหม่ ${t.lh} ตัว`}else{$('#s-lplist').innerHTML='<p class="note">ไม่มีผลเดือนก่อนหน้า</p>';$('#d-lp-n').textContent=''}
+ const t=lpRange(R);
+ $('#s-lp').innerHTML=t?`<div class="mxwrap"><div class="scroll">${t.pairs>1?mx(t,'รอบก่อนหน้า',`รอบถัดมา (รวม ${t.pairs} คู่รอบ)`):mx(t,thd(t.first),thd(d))}</div><div class="rates"><div><span>New Infection Rate</span><b>${pct(t.nir)}</b></div><div><span>Cure Rate</span><b>${pct(t.cure)}</b></div><div><span>${t.pairs>1?'คู่ผลตรวจทั้งหมด (ตัว × รอบ)':'โคที่มีผลทั้ง 2 เดือน'}</span><b>${t.hh+t.hl+t.lh+t.ll}</b></div></div></div><p class="verdict ${t.nir>=5?'bad':'ok'}">${t.nir>=5?'New infection rate ควรน้อยกว่า 5% — ฟาร์มอาจมีปัญหาการติดเชื้อใหม่/เต้านมอักเสบเรื้อรัง':'New infection rate อยู่ในเป้าหมาย (<5%)'}</p>`:'<p class="note">ไม่มีผลเดือนก่อนหน้า</p>';
+ if(t){renderLpList(t,d);$('#d-lp-n').textContent=t.pairs>1?`· ${t.pairs} คู่รอบ · สูงต่อเนื่อง ${t.hh} · ติดเชื้อใหม่ ${t.lh} (ตัว × รอบ)`:`· สูงทั้งสองเดือน ${t.hh} ตัว · ติดเชื้อใหม่ ${t.lh} ตัว`}else{$('#s-lplist').innerHTML='<p class="note">ไม่มีผลเดือนก่อนหน้า</p>';$('#d-lp-n').textContent=''}
  // proportion
  const lo=A.cows.filter(c=>c.scc<=st),hi=A.cows.filter(c=>c.scc>st);const H=['กลุ่ม SCC','จำนวนตัว','% ของฝูง','นม (กก.) เฉลี่ย','% ของนมถังรวม','SCC เฉลี่ย','% SCC ถังรวม'];
  const r1=grpRow('SCC ≤ '+st,lo,A),r2=grpRow('SCC > '+st,hi,A),dm=avg(lo.filter(c=>c.milk).map(c=>c.milk))-avg(hi.filter(c=>c.milk).map(c=>c.milk));
@@ -619,15 +646,6 @@ async function saveRound(){
  if(S.db){try{await S.db.doc('tests/'+d).set(T);await S.db.doc('farms/'+d).set(F);msg='บันทึกรอบการตรวจเรียบร้อย'}catch(e){msg='บันทึกลงที่เก็บข้อมูลไม่สำเร็จ ('+(e.message||e.code)+') — ใช้ข้อมูลในหน้านี้ชั่วคราว'}}
  else msg='บันทึกในเครื่องไม่ได้ — ข้อมูลรอบนี้จะหายเมื่อปิดหน้า';
  S.tests[d]=T;S.farms[d]=F;rebuild();S.round=d;renderAll();$('#up-msg').innerHTML=`<div class="msg">${esc(msg)} · <a href="#summary">ดูรายงาน</a></div>`;btn.disabled=false;
-}
-async function importProg(file){
- const m=$('#prog-msg');m.textContent='กำลังอ่าน…';
- try{const wb=await readWb(file);let n=0,fail=0;
-  for(const name of wb.SheetNames){if(!/^lab/i.test(name))continue;const rows=sheetRows(wb.Sheets[name]);const d=xd(rows[0]?.[1]);if(!d)continue;const res=parseLabSheet(rows);if(!res||!res.rows.length)continue;
-   const T={date:d,rows:res.rows,tank:res.tank,savedAt:new Date().toISOString(),src:name};S.tests[d]=T;n++;
-   if(S.db){try{await S.db.doc('tests/'+d).set(T)}catch(e){fail++}}m.textContent=`นำเข้า ${n} เดือน…`}
-  rebuild();renderAll();m.textContent=`นำเข้า ${n} เดือนแล้ว${fail?` (บันทึกไม่สำเร็จ ${fail} เดือน)`:''}${S.db?'':' — ยังไม่ได้บันทึกถาวร'}`;
- }catch(e){m.textContent='อ่านไม่ได้: '+e.message}
 }
 
 /* ---------- settings & rounds ---------- */
@@ -1202,11 +1220,15 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 /* ---------- routing & wiring ---------- */
 const VIEWS=['summary','cow','herd-scc','herd-acidosis','group-select','group-history','group-mgmt','tank','report','data'],SECS=['summary','cow','herd','group','tank','report','data'];
 const OLD={report1:'herd-scc',report2:'group-select',herd:'herd-scc',group:'group-select'};
-function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];const v=VIEWS.includes(h)?h:'summary',sec=v.split('-')[0];
- SECS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==sec||!dates.length));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===sec));
+function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];const v=VIEWS.includes(h)?h:'summary',sec=v.split('-')[0],empty=!dates.length;
+ SECS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==sec||(empty&&x!=='data')));$('#loading').classList.toggle('hide',!(empty&&sec!=='data'));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===sec));
  if(v.includes('-')){$$('#v-'+sec+' [id^="p-'+sec+'-"]').forEach(e=>e.classList.toggle('hide',e.id!=='p-'+v));$$('#v-'+sec+' .subtabs a').forEach(a=>a.classList.toggle('on',a.dataset.s===v))}}
-function renderAll(){if(!dates.length)return;renderRounds();renderKpis();renderSummary();renderR1();renderR2();renderTank();renderReportTab();renderSettings();renderRoundsTable();$('#loading').classList.add('hide');route()}
+function renderEmpty(){$('#round').innerHTML='<option>ยังไม่มีข้อมูล</option>';$('#kpis').innerHTML='';$('#loading').innerHTML='<h2 style="margin-bottom:8px">ยังไม่มีข้อมูลในเครื่องนี้</h2><p>เริ่มต้นที่ <a href="#data">แท็บ 7 · นำเข้าข้อมูล &amp; ตั้งค่า</a> → อัปโหลดฐานข้อมูลฟาร์มและผลตรวจคุณภาพน้ำนมของวันเดียวกัน หรือกู้คืนจากไฟล์สำรอง .json</p>';renderSettings();renderRoundsTable();route()}
+function renderAll(){if(!dates.length)return renderEmpty();renderRounds();renderKpis();renderSummary();renderR1();renderR2();renderTank();renderReportTab();renderSettings();renderRoundsTable();$('#loading').classList.add('hide');route()}
 window.addEventListener('hashchange',route);
+$('#rg-from').addEventListener('change',e=>{S.from=e.target.value;if(S.from>S.round)S.round=S.from;renderAll()});
+$('#rg-to').addEventListener('change',e=>{S.round=e.target.value;if(S.from&&S.from>S.round)S.from=S.round;renderAll()});
+$('#rg-pre').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;const n=+b.dataset.n,up=dates.filter(x=>x<=S.round);S.from=n?up[Math.max(0,up.length-n)]:up[0];renderAll()});
 $('#round').addEventListener('change',e=>{S.round=e.target.value;if(!S.farms[S.round]){$('#loading').classList.add('hide')}renderAll()});
 $('#r1-q').addEventListener('input',renderR1Table);$('#r1-f').addEventListener('change',renderR1Table);
 $$('input[name=r2s]').forEach(i=>i.addEventListener('change',renderR2));
@@ -1218,7 +1240,7 @@ $('#in-farm').addEventListener('change',e=>e.target.files[0]&&onFile('farm',e.ta
 $('#in-lab').addEventListener('change',e=>e.target.files[0]&&onFile('lab',e.target.files[0]));
 $('#in-date').addEventListener('change',upState);$('#btn-save').addEventListener('click',saveRound);
 $('#in-mg').addEventListener('change',e=>e.target.files.length&&onMgFiles([...e.target.files]));
-$('#in-prog').addEventListener('change',e=>e.target.files[0]&&importProg(e.target.files[0]));
+
 $('#btn-xlsx').addEventListener('click',exportXlsx);$('#btn-ppt').addEventListener('click',doPpt);$('#btn-xrep').addEventListener('click',()=>doXlsx('report'));$('#btn-xmg').addEventListener('click',()=>doXlsx('mgmt'));
 $('#btn-bak').addEventListener('click',()=>fileBackup('manual').then(n=>{$('#bak-msg').innerHTML='<div class="msg">ส่งไฟล์สำรองแล้ว: '+esc(n)+'</div>'}).catch(e=>{$('#bak-msg').innerHTML='<div class="msg err">สำรองไม่สำเร็จ: '+esc(e.message||e)+'</div>'}));$('#btn-bk-now').addEventListener('click',()=>fileBackup('manual'));$('#bk-card').addEventListener('click',onSnapAction);$('#btn-install').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;$('#btn-install').classList.add('hide')});$('#in-bak').addEventListener('change',e=>e.target.files[0]&&readBackup(e.target.files[0]));
 $('#btn-set').addEventListener('click',async()=>{for(const[k]of SETL){const v=+$('#s-'+k).value;if(!isNaN(v)&&v>0)S.set[k]=v}S.cache={};renderAll();
@@ -1226,9 +1248,10 @@ $('#btn-set').addEventListener('click',async()=>{for(const[k]of SETL){const v=+$
 $('#btn-reset').addEventListener('click',()=>{S.set={...DEF};renderSettings();$('#btn-set').click()});
 
 /* ---------- boot ---------- */
+const SEED_URL=null;
 async function boot(){
- try{const r=await fetch('seed.json');const j=await r.json();for(const t of j.tests)S.tests[t.date]=t;Object.assign(S.farms,j.farms);Object.assign(S.notes,j.notes||{})}catch(e){$('#loading').textContent='โหลดประวัติตั้งต้นไม่สำเร็จ'}
- rebuild();renderAll();
+ if(SEED_URL)try{const r=await fetch(SEED_URL);const j=await r.json();for(const t of j.tests)S.tests[t.date]=t;Object.assign(S.farms,j.farms);Object.assign(S.notes,j.notes||{})}catch(e){$('#loading').textContent='โหลดประวัติตั้งต้นไม่สำเร็จ'}
+ rebuild();
  const db=LDB;S.dl=DL;
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  S.db=db;
@@ -1243,7 +1266,7 @@ async function boot(){
   rebuild();S.round=null;renderAll();
   try{const m=await LDB.doc('meta/backup').get();if(m.exists)BK={...BK,...m.data()}}catch(e){}
   await checkBackup();setInterval(checkBackup,3600e3);
- }catch(e){clearTimeout(timer);$('#up-msg').innerHTML=`<div class="msg err">อ่านข้อมูลที่บันทึกไว้ไม่สำเร็จ (${esc(e.message||e.code)})</div>`}
+ }catch(e){clearTimeout(timer);renderAll();$('#up-msg').innerHTML=`<div class="msg err">อ่านข้อมูลที่บันทึกไว้ไม่สำเร็จ (${esc(e.message||e.code)})</div>`}
 }
 boot();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(reg=>{
